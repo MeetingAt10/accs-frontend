@@ -41,3 +41,13 @@ a.sv-row__title:hover { text-decoration: underline; }
 .sv-answers { display: grid; gap: 8px; margin: 0; padding-left: 18px; }
 .sv-row > p { margin: 0; }
 .sv-row > a { justify-self: start; }
+/* Request Forms (9 December 2026). */
+.sv-answers-list { display: grid; gap: 12px; margin: 0; }
+.sv-answers-list > div { display: grid; gap: 2px; }
+.sv-answers-list dt { font-size: 0.8125rem; color: var(--color-fg-muted, inherit); }
+.sv-answers-list dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.sv-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.sv-step { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 12px; border: 1px solid var(--color-border, rgba(127, 127, 127, 0.25)); border-radius: 10px; }
+.sv-step--current { border-color: var(--color-primary, #4f46e5); }
+.sv-step__label { font-weight: 600; }
+.sv-step > p { flex-basis: 100%; margin: 0; }
