@@ -27,3 +27,17 @@ a.sv-row__title:hover { text-decoration: underline; }
 @media (max-width: 640px) { .sv-row--split { grid-template-columns: minmax(0, 1fr); } }
 /* Chips and buttons keep their own width in a one-column row. */
 .sv-row > :not(p):not(a) { justify-self: start; }
+/* Alumni portal (9 December 2026). */
+.sv-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .sv-grid-2 { grid-template-columns: minmax(0, 1fr); } }
+.sv-questions { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.sv-add-question { display: grid; gap: 10px; padding: 12px; border: 1px dashed var(--color-border, #d4d4d8); border-radius: 10px; }
+.sv-error { color: var(--color-danger, #dc2626); font-size: 0.8125rem; }
+.sv-bars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.sv-bar { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: 0.875rem; }
+.sv-bar__track { height: 10px; border-radius: 999px; background: var(--color-muted, rgba(127, 127, 127, 0.18)); overflow: hidden; }
+.sv-bar__fill { display: block; height: 100%; border-radius: inherit; background: var(--color-primary, #4f46e5); }
+@media (max-width: 640px) { .sv-bar { grid-template-columns: minmax(0, 1fr) auto; } .sv-bar__track { grid-column: 1 / -1; grid-row: 2; } }
+.sv-answers { display: grid; gap: 8px; margin: 0; padding-left: 18px; }
+.sv-row > p { margin: 0; }
+.sv-row > a { justify-self: start; }

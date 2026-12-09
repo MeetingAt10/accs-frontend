@@ -87,11 +87,11 @@ export const sites: Site[] = [
     // The proposal's portals (9 December 2026): the Capstone Archive and Lab Equipment so far.
     id: 'services',
     label: 'Services',
-    purpose: 'Capstone archive and laboratory equipment.',
+    purpose: 'Capstone archive, laboratory equipment and the alumni portal.',
     icon: 'books',
     lane: 'neutral',
-    prefixes: ['/archive', '/lab'],
-    landings: ['/archive', '/lab', '/lab/borrow'],
+    prefixes: ['/archive', '/lab', '/alumni'],
+    landings: ['/archive', '/lab', '/lab/borrow', '/alumni', '/alumni/survey', '/alumni/graduates'],
     modules: [],
   },
   {

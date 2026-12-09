@@ -54,6 +54,9 @@ export const pageTitles: Record<string, string> = {
   P55: 'Capstone Archive',
   P56: 'Lab Equipment',
   P57: 'Borrow equipment',
+  P58: 'Alumni directory',
+  P59: 'Tracer survey',
+  P60: 'Graduates',
   accounts: 'Accounts',
 }
 
@@ -115,6 +118,9 @@ export const routePermission: Record<string, string | string[]> = {
   P55: 'archive.read',
   P56: 'lab.manage',
   P57: 'lab.borrow',
+  P58: 'alumni.directory',
+  P59: ['tracer.answer', 'tracer.manage'],
+  P60: 'alumni.manage',
   accounts: ['account.activateSecretary', 'account.provision'],
 }
 
@@ -133,6 +139,9 @@ export function pageIdForPath(path: string) {
     [/^\/archive(\/[^/]+)?$/, 'P55'],
     [/^\/lab\/borrow$/, 'P57'],
     [/^\/lab$/, 'P56'],
+    [/^\/alumni\/survey$/, 'P59'],
+    [/^\/alumni\/graduates$/, 'P60'],
+    [/^\/alumni$/, 'P58'],
     [/^\/faculty-load$/, 'P54'],
     [/^\/admin\/users\/[^/]+$/, 'P47'],
     [/^\/admin\/users$/, 'P46'],
