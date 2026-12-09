@@ -98,7 +98,7 @@ function DirectoryScreen({ data }: { data: Item }) {
             <StatusChip tone={profile.listed ? 'ok' : 'neutral'}>{profile.listed ? (profile.shareEmail ? 'Listed, email shown' : 'Listed, email hidden') : 'Not listed in the directory'}</StatusChip>
           </div>
         </Panel>
-      ) : <Alert tone="info" title="Your graduation details are not on file yet">Ask the CCS Secretary to add you as a graduate. Then you can fill in your profile.</Alert>)}
+      ) : <Alert tone="info" title="Your graduation details are not on file yet">Ask your Program Chair or the CCS Secretary to add you as a graduate. Then you can fill in your profile.</Alert>)}
       <ProgramBatchFilters programs={texts(data.programs)} batches={texts(data.batches)} placeholder="Name, job, company, field" />
       <Panel flush title="Alumni" action={<span className="accs-mono">{alumni.length}</span>}>
         {alumni.length ? (
