@@ -92,35 +92,19 @@ function FactRows({ rows }: { rows: [string, ReactNode][] }) {
   );
 }
 
-/**
- * Which office a person is in, for the Directory filter, from the office name. Guidance and OSAS stopped being ACCS roles on
- * 8 December 2026, but their staff are still in the directory as CCS Staff with their office written out ("Office of Student
- * Affairs and Services"), so matching the word "OSAS" alone missed them (QA 17 November).
- */
-function officeOf(person: Record<string, unknown>) {
-  const office = word(person.office).toLowerCase()
-  if (/osas|student affairs/.test(office)) return "OSAS"
-  if (office.includes("guidance")) return "Guidance"
-  return "CCS"
-}
-
 export function DirectoryPage({ page }: { page: PageEnvelope }) {
   const reduce = useReducedMotion();
   const people = items(page.data.people);
   const [search, setSearch] = useState("");
-  const [office, setOffice] = useState("All");
   const [program, setProgram] = useState("All");
   const [role, setRole] = useState("All");
   const roleOptions = [...new Set(people.flatMap((person) => strings(person.roles)))];
-  const officeHasPrograms = office === "All" || office === "CCS";
   const visible = people.filter((person) => {
     const text =
       `${word(person.name)} ${word(person.title)} ${word(person.office)} ${word(person.program)} ${word(person.email)} ${strings(person.roles).join(" ")}`.toLowerCase();
     return (
       (!search || text.includes(search.toLowerCase())) &&
-      (office === "All" || officeOf(person) === office) &&
-      (program === "All" || officeOf(person) !== "CCS" ||
-        word(person.program).toLowerCase().includes(program.toLowerCase())) &&
+      (program === "All" || word(person.program).toLowerCase().includes(program.toLowerCase())) &&
       (role === "All" || strings(person.roles).includes(role))
     );
   });
@@ -128,7 +112,8 @@ export function DirectoryPage({ page }: { page: PageEnvelope }) {
     <div className="accs-stack">
       <PageHeader
         title="Directory"
-        description={`CCS, Guidance, and OSAS personnel · ${visible.length} ${visible.length === 1 ? "person" : "people"}`}
+        // Everyone listed is CCS: Guidance and OSAS are not in ACCS (8 December 2026), so the office filter went too.
+        description={`CCS personnel · ${visible.length} ${visible.length === 1 ? "person" : "people"}`}
       />
       <div className="pa-toolbar">
         <div className="pa-toolbar__row">
@@ -142,23 +127,8 @@ export function DirectoryPage({ page }: { page: PageEnvelope }) {
             />
           </div>
           <Select
-            label="Office"
-            selectedKey={office}
-            onSelectionChange={(key) => {
-              setOffice(String(key));
-              if (key === "Guidance" || key === "OSAS") setProgram("All");
-            }}
-          >
-            <SelectOption id="All">All offices</SelectOption>
-            <SelectOption id="CCS">CCS</SelectOption>
-            <SelectOption id="Guidance">Guidance</SelectOption>
-            <SelectOption id="OSAS">OSAS</SelectOption>
-          </Select>
-          {/* Guidance and OSAS are not in a program, so the program filter does not apply to them. */}
-          <Select
             label="Program"
-            selectedKey={officeHasPrograms ? program : "All"}
-            isDisabled={!officeHasPrograms}
+            selectedKey={program}
             onSelectionChange={(key) => setProgram(String(key))}
           >
             <SelectOption id="All">All programs</SelectOption>
@@ -181,7 +151,7 @@ export function DirectoryPage({ page }: { page: PageEnvelope }) {
         />
       </div>
       {visible.length ? (
-        <PagedList items={visible} size={12} noun="people" resetKey={`${search}|${office}|${program}|${role}`}>
+        <PagedList items={visible} size={12} noun="people" resetKey={`${search}|${program}|${role}`}>
           {(shown) => (
         <div className="pa-grid">
           <AnimatePresence mode="popLayout">

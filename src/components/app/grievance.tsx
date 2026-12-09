@@ -127,7 +127,9 @@ function PillGroup({ id, label, value, options, onChange }: { id: string; label:
   )
 }
 
-const actorRoles: Record<string, string> = { professor: 'Adviser', adviser: 'Adviser', chair: 'Program Chair', dean: 'Dean', staff: 'CCS Staff', system: 'System' }
+const actorRoles: Record<string, string> = { professor: 'Adviser', adviser: 'Adviser', chair: 'Program Chair', dean: 'Dean', system: 'System',
+  // Offices removed on 8 December 2026: older history entries keep the office that wrote them.
+  guidance: 'Guidance (former office)', osas: 'OSAS (former office)', president: "President's Office (former office)" }
 
 function Timeline({ report, handler = false }: { report: Item; handler?: boolean }) {
   const me = useQuery(sessionQuery()).data?.user.id
