@@ -232,6 +232,7 @@ function audienceName(
   organizations: Organization[] = [],
 ) {
   if (audience === 'college') return 'College of Computer Studies'
+  if (audience === 'alumni') return 'Alumni'
   if (audience === 'faculty') return 'Faculty'
   const [kind, id] = audience.split(':')
   if (kind === 'program') return `${id} program`
@@ -642,7 +643,10 @@ function FeedRail({
 
 function FeedPage({ page, session }: { page: PageEnvelope; session: Session }) {
   const { params, update } = useFilters()
-  const organizationsQuery = useQuery(pageQuery('P09'))
+  const organizationsQuery = useQuery({
+    ...pageQuery('P09'),
+    enabled: session.allowedPages.includes('P09'),
+  })
   const spacesQuery = useQuery({
     ...pageQuery('P07'),
     enabled: session.allowedPages.includes('P07'),
@@ -652,10 +656,12 @@ function FeedPage({ page, session }: { page: PageEnvelope; session: Session }) {
   )
   const spaces = list<Space>(spacesQuery.data?.data.spaces)
   const query = params.get('q') ?? ''
-  const scope = params.get('scope') ?? 'college'
+  // Alumni read only the alumni announcements (9 December 2026), so their feed opens on them and has no other scope.
+  const alumnus = session.user.roles.includes('alumni')
+  const scope = params.get('scope') ?? (alumnus ? 'alumni' : 'college')
   const labels = (params.get('label') ?? '').split(',').filter(Boolean)
   const sort = params.get('sort') ?? 'newest'
-  const scopes: ScopeOption[] = [{ id: 'college', label: 'CCS' }]
+  const scopes: ScopeOption[] = alumnus ? [{ id: 'alumni', label: 'Alumni' }] : [{ id: 'college', label: 'CCS' }]
   const roles = session.user.roles
 
   if (
@@ -686,6 +692,10 @@ function FeedPage({ page, session }: { page: PageEnvelope; session: Session }) {
   }
   if (roles.some((role) => ['professor', 'chair', 'dean', 'secretary'].includes(role))) {
     scopes.push({ id: 'faculty', label: 'Faculty' })
+  }
+  // The Dean and the Secretary announce to the alumni portal too, and read what was announced there.
+  if (roles.some((role) => ['dean', 'secretary'].includes(role))) {
+    scopes.push({ id: 'alumni', label: 'Alumni' })
   }
   scopes.push(
     ...organizations
@@ -724,7 +734,8 @@ function FeedPage({ page, session }: { page: PageEnvelope; session: Session }) {
   const canParticipate = roles.some((role) => participatingRoles.includes(role))
   const canPost = canParticipate && page.data.canPost === true
   const filtered = Boolean(query || labels.length)
-  const composeHref = `/feed/new${scope === 'college' ? '' : `?space=${encodeURIComponent(scope)}`}`
+  // The alumni take announcements only, so composing there opens an announcement.
+  const composeHref = `/feed/new${scope === 'college' ? '' : `?space=${encodeURIComponent(scope)}${scope === 'alumni' ? '&type=announcement' : ''}`}`
 
   function toggleLabel(label: string) {
     const next = labels.includes(label)

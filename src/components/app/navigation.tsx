@@ -467,6 +467,7 @@ const roleNavigation: Record<Role, RoleGroup[]> = {
       label: "Workspace",
       entries: [
         { label: "Home", href: "/home", pageId: "P03", icon: "house" },
+        { label: "Announcements", href: "/feed", pageId: "P04", icon: "megaphone" },
         { label: "Capstone Archive", href: "/archive", pageId: "P55", icon: "books" },
       ],
     },
