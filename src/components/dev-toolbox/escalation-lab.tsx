@@ -5,7 +5,7 @@ import { tryEscalation, type DevUser, type EscalationTry } from '@/lib/dev-toolb
 // Escalation lab (dev only): type a report as any student and see the first office and the engine's reasons.
 // Nothing is stored or sent. The engine is rule-based and runs in the API (backend/src/escalation).
 
-const offices: Record<string, string> = { adviser: 'Adviser', chair: 'Program Chair', dean: 'Dean', guidance: 'Guidance Office', osas: 'OSAS' }
+const offices: Record<string, string> = { adviser: 'Adviser', chair: 'Program Chair', dean: 'Dean' }
 const roles: Record<string, string> = { adviser: 'Adviser', subject: 'Subject professor', chair: 'Program Chair', dean: 'Dean' }
 const samples = [
   'Si sir {surname} laging absent, buong section namin hindi naturuan.',

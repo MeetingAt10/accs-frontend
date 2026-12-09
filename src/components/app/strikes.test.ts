@@ -17,5 +17,7 @@ describe('strikes', () => {
     expect(strikePeople({ status: 'confirmed', recommendedBy: dean, recordedBy: osas })).toBe('Recommended by Dr. Paula Joy L. Dela Cruz, confirmed by Demo OSAS Officer')
     expect(strikePeople({ status: 'rejected', recommendedBy: dean, recordedBy: osas })).toBe('Recommended by Dr. Paula Joy L. Dela Cruz, rejected by Demo OSAS Officer')
     expect(strikePeople({ recordedBy: osas })).toBe('Recorded by Demo OSAS Officer')
+    // 8 December 2026: the Dean records a strike directly, with no separate recommender.
+    expect(strikePeople({ status: 'confirmed', recordedBy: dean })).toBe('Recorded by Dr. Paula Joy L. Dela Cruz')
   })
 })

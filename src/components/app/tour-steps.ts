@@ -28,10 +28,10 @@ const tours: Record<string, Entry[]> = {
   // Docs: 2026-11-05-consultation-50-percent (demo flow), pages/07-cases, 08-evaluations, 09-records, sitemap 1.1 to 1.5.
   dean: [
     { nav: '/accounts', title: 'Accounts', text: 'Start here. Activate the secretary; the secretary then creates faculty, chair and student accounts. Sign-in details show once, for you to pass on.' },
-    { nav: '/cases', title: 'Escalated reports', text: 'A concern reaches you only after the chair escalates it and the student allowed Dean access. Record your action, resolve it, or transfer it to Guidance.' },
+    { nav: '/cases', title: 'Escalated reports', text: 'Concerns the Program Chair escalates, and critical ones, come to you. You are the last office: record your decision, record a strike, resolve and close.' },
     { nav: '/analytics', title: 'Analytics', text: 'College-wide report counts and trends. Filter by program, period and stage.' },
     { nav: '/evaluations/cycles', title: 'Evaluation cycles', text: 'Set up, publish and monitor faculty evaluation cycles. Published results are under Results.' },
-    { nav: '/records', title: 'Student records', text: "Look up a student's offense history, standing and restrictions. Every opening is logged." },
+    { nav: '/records', title: 'Student records', text: "Look up a student's offenses, strikes, Good Moral and clearance, and settle strikes. Every opening is logged." },
     { nav: '/calendar', title: 'Calendar', text: 'College events and appointments in one place. Message faculty from Messages.' },
     assistant,
     bell,
@@ -52,7 +52,7 @@ const tours: Record<string, Entry[]> = {
     bell,
   ],
   chair: [
-    { nav: '/cases', title: 'Report queue', text: 'Reports in your program, including those that bypassed the adviser. Resolve them or escalate to the Dean.' },
+    { nav: '/cases', title: 'Report queue', text: 'Reports in your program, including those that bypassed the adviser. Open a Case File, resolve them, or escalate to the Dean.' },
     { nav: '/cases/clusters', title: 'Similar reports', text: 'Groups of similar reports. Review them together instead of one by one.' },
     { nav: '/analytics', title: 'Analytics', text: 'Report counts and trends for your program.' },
     { nav: '/evaluations/results', title: 'Evaluation results', text: 'Published results for your program faculty.' },
@@ -63,20 +63,8 @@ const tours: Record<string, Entry[]> = {
     { nav: '/accounts', title: 'Accounts', text: 'Create faculty, chair and student accounts (students can be imported from the registrar list) and assign advisers and chairs. Sign-in details show once.' },
     { nav: '/faculty-load', title: 'Faculty load', text: 'Assign sections and subjects to faculty.' },
     { nav: '/admin/users', title: 'Users and roles', text: 'Change roles and approve permission requests.' },
-    { nav: '/admin/moderation', title: 'Referred items', text: 'Flagged content you review or send to OSAS for a decision.' },
+    { nav: '/admin/moderation', title: 'Referred items', text: 'Flagged content you dismiss or send to the Dean for a decision.' },
     assistant,
-    bell,
-  ],
-  guidance: [
-    { nav: '/cases', title: 'Case files', text: 'Cases at the Guidance stage. Convert a report to a case file, record actions, and transfer or resolve.' },
-    { nav: '/records', title: 'Student records', text: 'Offense history and Good Moral status for authorized students.' },
-    { nav: '/restrictions', title: 'Restrictions', text: 'Review and refer decisions to apply or lift a restriction.' },
-    bell,
-  ],
-  osas: [
-    { nav: '/cases', title: 'OSAS cases', text: 'Cases transferred to OSAS. Record actions, resolve, or escalate to the Office of the President.' },
-    { nav: '/admin/moderation', title: 'Flagged content', text: 'Posts and messages the CCS Secretary sends for your decision.' },
-    { nav: '/records', title: 'Student records', text: 'Offense history and Good Moral status for students under OSAS authority.' },
     bell,
   ],
   administrator: [

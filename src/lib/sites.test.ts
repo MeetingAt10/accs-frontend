@@ -116,7 +116,7 @@ describe('accounts page', () => {
 describe('role names', () => {
   it('come from the session, with the API names before it loads', async () => {
     const { rememberRoleLabels, roleLabelOf } = await import('./role-labels')
-    expect(roleLabelOf('administrator')).toBe('System Administrator')
+    expect(roleLabelOf('administrator')).toBe('System Admin')
     rememberRoleLabels({ administrator: 'Sys Admin', bad: 3 })
     expect(roleLabelOf('administrator')).toBe('Sys Admin')
     expect(roleLabelOf('bad')).toBe('Bad')

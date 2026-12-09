@@ -6,9 +6,6 @@ export type Role =
   | 'chair'
   | 'dean'
   | 'administrator'
-  | 'guidance'
-  | 'osas'
-  | 'president'
   | 'secretary'
 
 export interface SessionUser {
@@ -31,7 +28,7 @@ export interface Session {
   user: SessionUser
   permissions: string[]
   allowedPages: string[]
-  /** The name of each role, for example "System Administrator". */
+  /** The name of each role, for example "System Admin". */
   roleLabels?: Record<string, string>
 }
 
@@ -315,7 +312,7 @@ export const postFilePath = (postId: string, fileId: string) =>
 export const postFileLink = async (postId: string, fileId: string) =>
   (await request<Recorded<{ url: string }>>(postFilePath(postId, fileId).slice(baseUrl.length) + '?inline=1&format=json')).record.url
 
-/** Issues a password reset code for an account (System Administrator, `role.manage`). The code is in the answer only. */
+/** Issues a password reset code for an account (System Admin, `role.manage`). The code is in the answer only. */
 export const issueResetCode = (accountId: string) =>
   post<Recorded<{ code: string; expiresAt: string }>>('/admin/accounts/' + encodeURIComponent(accountId) + '/reset-code', {})
 

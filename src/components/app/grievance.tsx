@@ -49,8 +49,8 @@ const waitingDays = (report: Item) => Math.max(0, Math.floor((Date.now() - new D
 const reportPath = (report: Item) => '/reports/' + encodeURIComponent(words(report.id))
 const casePath = (report: Item) => '/cases/' + encodeURIComponent(words(report.id))
 
-// Pipeline: the six handling stages (Adviser to the President's Office, restored 2026-11-24) plus Submitted and Resolved.
-const stages = [['submitted', 'Submitted'], ['adviser', 'Adviser'], ['chair', 'Chair'], ['dean', 'Dean'], ['guidance', 'Guidance'], ['osas', 'OSAS'], ['executive', "President's Office"], ['resolved', 'Resolved']] as const
+// Pipeline: the three handling stages (Adviser, Program Chair, Dean; 8 December 2026) plus Submitted and Resolved.
+const stages = [['submitted', 'Submitted'], ['adviser', 'Adviser'], ['chair', 'Chair'], ['dean', 'Dean'], ['resolved', 'Resolved']] as const
 // The stage is always the office handling it: the status is now a step ("Submitted"), which must not turn the Adviser's
 // stage into "Submitted" (20 November 2026).
 const stageOf = (report: Item): string => isClosed(report) ? 'resolved' : words(report.stage, 'adviser')
@@ -127,7 +127,9 @@ function PillGroup({ id, label, value, options, onChange }: { id: string; label:
   )
 }
 
-const actorRoles: Record<string, string> = { professor: 'Adviser', adviser: 'Adviser', chair: 'Program Chair', dean: 'Dean', guidance: 'Guidance', osas: 'OSAS', president: "President's Office", system: 'System' }
+const actorRoles: Record<string, string> = { professor: 'Adviser', adviser: 'Adviser', chair: 'Program Chair', dean: 'Dean', system: 'System',
+  // Offices removed on 8 December 2026: older history entries keep the office that wrote them.
+  guidance: 'Guidance (former office)', osas: 'OSAS (former office)', president: "President's Office (former office)" }
 
 function Timeline({ report, handler = false }: { report: Item; handler?: boolean }) {
   const me = useQuery(sessionQuery()).data?.user.id
@@ -672,7 +674,7 @@ function ReportDetail({ page }: { page: PageEnvelope }) {
   const talkAction = useAction('P20')
   if (!report.id) return <RestrictedView record />
   const disclosed = Array.isArray(report.disclosedTo) && report.disclosedTo.includes(report.stage)
-  // TBD(D-03): use Report until Guidance opens a linked Case File.
+  // TBD(D-03): use Report until the Program Chair (or the Dean) opens a linked Case File.
   return (
     <MotionConfig reducedMotion="user">
       <div className="gv-page">
@@ -761,23 +763,22 @@ export function CaseNotes({ report }: { report: Report }) {
   )
 }
 
-const actionLabels: Record<string, string> = { respond: 'Respond', recordAction: 'Record action', escalate: 'Escalate', transfer: 'Transfer', resolve: 'Resolve', close: 'Close', convert: 'Open Case File', milestone: 'Add milestone', return: 'Return to OSAS' }
-const nextOffices: Record<string, { stage: string; label: string }> = { adviser: { stage: 'chair', label: 'Program Chair' }, chair: { stage: 'dean', label: 'Dean' }, dean: { stage: 'guidance', label: 'Guidance Office' }, guidance: { stage: 'osas', label: 'OSAS' }, osas: { stage: 'executive', label: "President's Office" } }
+const actionLabels: Record<string, string> = { respond: 'Respond', recordAction: 'Record action', escalate: 'Escalate', resolve: 'Resolve', close: 'Close', convert: 'Open Case File', milestone: 'Add milestone' }
+const nextOffices: Record<string, { stage: string; label: string }> = { adviser: { stage: 'chair', label: 'Program Chair' }, chair: { stage: 'dean', label: 'Dean' } }
 // One line under each action in "What you can do", saying what it does.
 const actionNotes: Record<string, string> = {
   respond: 'Send the reporter an update and record it.',
   recordAction: 'Record what you did, with an update for the reporter.',
   resolve: 'Record an outcome. Closing the case is a separate step afterwards.',
   close: 'Close the case with a last update for the reporter.',
-  convert: 'Open a Case File to handle it at Guidance.',
+  convert: 'Open a Case File for this concern and track it with milestones.',
   milestone: 'Record a step, for example a session held.',
 }
 
 /** The actions this reader can take on the case now, the stage's main one first. */
 function caseActions(report: Report) {
-  const primary = report.stage === 'adviser' ? 'respond' : report.stage === 'guidance' && !report.caseFileId ? 'convert' : ['guidance', 'osas'].includes(report.stage) ? 'milestone' : 'recordAction'
+  const primary = report.stage === 'adviser' ? 'respond' : report.caseFileId ? 'milestone' : 'recordAction'
   const all = (Array.isArray(report.allowedActions) ? report.allowedActions.map(String) : []).sort((a, b) => Number(b === primary) - Number(a === primary))
-  // OSAS can transfer an executive-level case to the President's Office, which can return it to OSAS.
   return all
 }
 
@@ -791,14 +792,14 @@ export function CaseActionBar({ report }: { report: Report }) {
   const action = useAction('P22')
   const leave = useAction('P22', '/cases')
   const allowed = caseActions(report)
-  const transition = ['escalate', 'transfer', 'return'].includes(selected)
+  const transition = selected === 'escalate'
   const next = nextOffices[report.stage]
   const decision = ['chair', 'dean'].includes(report.stage)
   const label = (type: string) => type === 'recordAction' && decision ? 'Record decision'
-    : ['escalate', 'transfer'].includes(type) && next ? actionLabels[type] + ' to ' + next.label
+    : type === 'escalate' && next ? actionLabels[type] + ' to ' + next.label
       : actionLabels[type] ?? type
   const note = (type: string) => type === 'recordAction' && decision ? 'Record your decision, with an update for the reporter.'
-    : ['escalate', 'transfer'].includes(type) ? (next ? 'Send it to ' + next.label + ' with your reason.' : 'Send it to the next office with your reason.')
+    : type === 'escalate' ? (next ? 'Send it to ' + next.label + ' with your reason.' : 'Send it to the next office with your reason.')
       : actionNotes[type] ?? ''
   if (!allowed.length) return <Panel title="What you can do"><p className="gv-hint">No actions available. You can only read this report at its current stage.</p></Panel>
   const open = (type: string) => { setSelected(type); setOpened(type); setReason(''); setUpdate(''); setError(''); action.reset(); leave.reset() }
@@ -839,9 +840,9 @@ export function CaseActionBar({ report }: { report: Report }) {
   )
 }
 
-// The stage tracker: every office a case can reach, the President's Office included, then Resolved and Closed.
-const trackSteps = [['adviser', 'Adviser'], ['chair', 'Program Chair'], ['dean', 'Dean'], ['guidance', 'Guidance'], ['osas', 'OSAS'], ['executive', "President's Office"], ['resolved', 'Resolved'], ['closed', 'Closed']] as const
-const upcomingNotes: Record<string, string> = { adviser: 'Reviews it first', chair: 'If escalated', dean: 'If escalated', guidance: 'If referred', osas: 'If transferred', executive: 'Executive-level cases only', resolved: 'Outcome recorded', closed: 'Close it after resolving' }
+// The stage tracker: every office a case can reach (the Dean is the last), then Resolved and Closed.
+const trackSteps = [['adviser', 'Adviser'], ['chair', 'Program Chair'], ['dean', 'Dean'], ['resolved', 'Resolved'], ['closed', 'Closed']] as const
+const upcomingNotes: Record<string, string> = { adviser: 'Reviews it first', chair: 'If escalated', dean: 'If escalated', resolved: 'Outcome recorded', closed: 'Close it after resolving' }
 const stepStates: Record<string, string> = { done: 'done', current: 'current stage', skipped: 'skipped', todo: 'not reached' }
 
 /**
@@ -1050,6 +1051,8 @@ function CaseWorkspace({ page }: { page: PageEnvelope }) {
     <MotionConfig reducedMotion="user">
       <div className="gv-page gv-case">
         <CaseHeader report={report} crumbs={crumbs} actions={headerActions} />
+        {/* No office is above the Dean: a concern that may be about the Dean is still handled by the Dean, flagged (8 December 2026). */}
+        {report.deanInvolved === true && <Alert tone="warning" title="The Dean may be involved">This concern may be about the Dean. No office in ACCS is above the Dean, so it stays with the Dean and is flagged. The student does not see this note.</Alert>}
         {!readOnly && (report.bypassed === true || !!report.routing) && <ConflictNotice routing={report.routing as Routing | undefined} />}
         {readOnly && <Alert tone="neutral" title="Read only">{words(report.office, 'Another office')} is handling this concern. You can read it, but only the office handling it can act on it.</Alert>}
         <StageTracker report={report} handling={!readOnly && !closed} />
@@ -1102,7 +1105,7 @@ const reportedStudentText = (report: Item) => {
 type StudentReportDraft = { studentId: string; narrative: string; category: string; subcategory: string; categoryDetail: string; severity: SeverityLevel | ''; location: string; occurredOn: string; ongoing: boolean }
 const blankStudentReport: StudentReportDraft = { studentId: '', narrative: '', category: '', subcategory: '', categoryDetail: '', severity: '', location: '', occurredOn: '', ongoing: false }
 
-/** Faculty report a student from their classes (P21 `reportStudent`). It goes to the Program Chair, to the Dean when the chair files it, or to Guidance when the Dean files it. */
+/** Faculty report a student from their classes (P21 `reportStudent`). It goes to the Program Chair, or to the Dean when the chair files it; a Dean's report goes to the student's Program Chair and stays there. */
 function ReportStudent({ page }: { page: PageEnvelope }) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<StudentReportDraft>(blankStudentReport)
@@ -1148,7 +1151,7 @@ function ReportStudent({ page }: { page: PageEnvelope }) {
       <Drawer title="Report a student" isOpen={open} onOpenChange={(state) => !state && close()}>
         {/* noValidate: the browser's own required-field check stopped the submit silently (custom lists show no bubble), so our message never appeared. */}
         <form className="gv-stack" noValidate onSubmit={(event) => { event.preventDefault(); send(event.currentTarget) }}>
-          <p className="gv-hint">Report a student in your scope: your classes, plus your program for a Chair or the whole college for the Dean. It goes to the Program Chair, to the Dean if you are the chair, or to Guidance if you are the Dean. You can follow its status from your case queue.</p>
+          <p className="gv-hint">Report a student in your scope: your classes, plus your program for a Chair or the whole college for the Dean. It goes to the Program Chair, or to the Dean if you are the chair. If you are the Dean, it goes to the student's Program Chair, who handles it to the end. You can follow its status from your case queue.</p>
           <Select label="Student" placeholder="Choose a student" isRequired selectedKey={draft.studentId || null} onSelectionChange={(key) => update('studentId', String(key ?? ''))}
             isInvalid={Boolean(fieldError('studentId', draft.studentId ? undefined : 'Choose a student.'))} errorMessage={fieldError('studentId', draft.studentId ? undefined : 'Choose a student.')}
             description={students.length ? undefined : 'No students in your scope yet.'}>
@@ -1192,13 +1195,10 @@ function ReportStudent({ page }: { page: PageEnvelope }) {
   )
 }
 
-// OSAS has worked a case once it wrote its own history entry; before that it is a new transfer.
-const osasActed = (report: Item) => items(report.history).some((entry) => entry.actorRole === 'osas')
-
 function CaseQueue({ page }: { page: PageEnvelope }) {
   const session = useQuery(sessionQuery())
   const roles = session.data?.user.roles ?? []
-  const role = ['chair', 'dean', 'guidance', 'osas', 'president', 'professor'].find((candidate) => roles.some((value) => value === candidate)) ?? 'professor'
+  const role = ['chair', 'dean', 'professor'].find((candidate) => roles.some((value) => value === candidate)) ?? 'professor'
   const initial = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search)
   const [query, setQuery] = useState(initial.get('q') ?? '')
   const [level, setLevel] = useState(initial.get('severity') ?? '')
@@ -1218,11 +1218,8 @@ function CaseQueue({ page }: { page: PageEnvelope }) {
   // named for what it is (QA 17 November: a Chair could not find them under "Teaching assignments", and the Dean had none).
   const adviserTab = role !== 'professor' && roles.includes('professor') ? [['teaching', 'As adviser']] : []
   const tabDefs = role === 'chair' ? [['bypassed', 'Bypassed'], ['open', 'Escalated to me'], ...adviserTab, ['history', 'Handled by me'], ['closed', 'Closed']]
-    : role === 'dean' ? [['open', 'At Dean stage'], ...adviserTab, ['history', 'Transferred'], ['closed', 'Closed']]
-      : role === 'guidance' ? [['intake', 'Escalated to me'], ['open', 'Active Case Files'], ['history', 'Transferred to OSAS'], ['closed', 'Closed']]
-        : role === 'osas' ? [['open', 'New transfers'], ['active', 'Active'], ['history', 'Transferred'], ['closed', 'Closed']]
-          : role === 'president' ? [['open', 'Awaiting action'], ['history', 'Returned to OSAS'], ['closed', 'Closed']]
-          : [['open', 'Open'], ['waiting', 'Waiting on reporter'], ['closed', 'Closed']]
+    : role === 'dean' ? [['open', 'At Dean stage'], ...adviserTab, ['closed', 'Closed']]
+      : [['open', 'Open'], ['waiting', 'Waiting on reporter'], ['closed', 'Closed']]
   // Rows this reader can see but not act on (read-only, status only) have their own tab.
   const followLabel = role === 'chair' ? 'All in program' : role === 'dean' ? 'All concerns' : 'Following'
   const tabsShown = records.some(following) ? [...tabDefs, ['following', followLabel]] : tabDefs
@@ -1235,9 +1232,7 @@ function CaseQueue({ page }: { page: PageEnvelope }) {
           : selected === 'bypassed' ? report.bypassed === true && !isClosed(report)
             : selected === 'teaching' ? report.stage === 'adviser' && !isClosed(report)
               : selected === 'waiting' ? words(report.status).toLowerCase().includes('waiting')
-                : selected === 'intake' ? report.stage === 'guidance' && !report.caseFileId && !isClosed(report)
-                  : selected === 'active' ? !isClosed(report) && osasActed(report)
-                    : !isClosed(report) && (role !== 'chair' || !report.bypassed && report.stage === 'chair') && (role !== 'guidance' || Boolean(report.caseFileId)) && (role !== 'osas' || !osasActed(report)) && (!adviserTab.length || report.stage !== 'adviser')
+                : !isClosed(report) && (role !== 'chair' || !report.bypassed && report.stage === 'chair') && (!adviserTab.length || report.stage !== 'adviser')
   const inQueue = records.filter((report) => inTab(report, validTab))
   const filtered = inQueue.filter((report) => (!stage || stageOf(report) === stage) && (!query || [reportReference(report), words(report.id), studentName(report), words(report.category), words(report.subcategory), words(report.severity)].join(' ').toLowerCase().includes(query.trim().toLowerCase())) && (!level || report.severity === level) && (!category || report.category === category) && (!subcategory || report.subcategory === subcategory) && (!status || report.status === status) && (received === 'term' || new Date(words(report.createdAt)).getTime() >= Date.now() - Number(received) * 86400000))
     .sort((a, b) => (sort.column === 'waiting' ? waitingDays(a) - waitingDays(b) : sortValue(a).localeCompare(sortValue(b))) * (sort.direction === 'descending' ? -1 : 1))
@@ -1246,7 +1241,7 @@ function CaseQueue({ page }: { page: PageEnvelope }) {
   const reset = (change: () => void) => { change(); setCurrentPage(1) }
   const hasFilters = Boolean(query || level || category || subcategory || status || stage || received !== 'term')
   const clearFilters = () => reset(() => { setQuery(''); setLevel(''); setCategory(''); setSubcategory(''); setStatus(''); setStage(''); setReceived('term') })
-  const title = role === 'chair' ? 'Program reports · ' + (session.data?.user.program ?? '') : role === 'dean' ? 'Escalated reports' : role === 'guidance' ? 'Case Files' : role === 'osas' ? 'OSAS cases' : role === 'president' ? 'Executive cases' : 'Assigned reports'
+  const title = role === 'chair' ? 'Program reports · ' + (session.data?.user.program ?? '') : role === 'dean' ? 'Escalated reports' : 'Assigned reports'
   const intro = role === 'chair' ? 'Every concern in your program, who holds it, and how long it has waited.' : 'The reports routed to you, where each one is, and how long it has waited.'
   const toggleSort = (column: string) => setSort((current) => ({ column, direction: current.column === column && current.direction === 'ascending' ? 'descending' : 'ascending' }))
   const shownPage = Math.min(currentPage, pageCount)
@@ -1324,6 +1319,7 @@ function CaseQueue({ page }: { page: PageEnvelope }) {
                               {isFacultyReport(report) && <span className="gv-flag">Faculty report</span>}
                               {report.confidential === true && <span className="gv-flag"><Icon name="lock" size={16} />Confidential</span>}
                               {report.bypassed === true && <span className="gv-flag">Adviser bypassed</span>}
+                              {report.deanInvolved === true && <span className="gv-flag">Dean may be involved</span>}
                             </span>
                           </td>
                           <td className="gv-c-stage" data-label="Stage"><StageChip stage={stageOf(report)} /><span className="gv-stage-sub">{words(report.status)}</span></td>

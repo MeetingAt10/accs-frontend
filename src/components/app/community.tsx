@@ -199,8 +199,6 @@ const participatingRoles = [
   'professor',
   'chair',
   'dean',
-  'guidance',
-  'osas',
   'secretary',
 ]
 const roleNames: Record<string, string> = {
@@ -209,10 +207,9 @@ const roleNames: Record<string, string> = {
   professor: 'Professor',
   chair: 'Program Chair',
   dean: 'Dean',
-  guidance: 'Guidance',
-  osas: 'OSAS',
-  president: 'President’s Office',
-  administrator: 'System Administrator',
+  staff: 'CCS Staff',
+  secretary: 'CCS Secretary',
+  administrator: 'System Admin',
 }
 
 function list<T>(value: unknown): T[] {
@@ -1250,9 +1247,7 @@ export function PostComposer({
             )}
           </AnimatePresence>
           <FilePicker uploads={uploads} />
-          {session.user.roles.some((role) =>
-            ['guidance', 'osas'].includes(role),
-          ) && (
+          {session.user.roles.includes('dean') && (
             <Alert
               tone="neutral"
               title="Keep case information in the case record"

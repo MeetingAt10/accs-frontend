@@ -67,23 +67,10 @@ const entries: Entry[] = [
   { id: 'chair-messages', label: 'Messages', about: 'Conversations with faculty and students.', icon: 'envelope', tone: 'community', roles: ['chair'], to: ['/messages'] },
   { id: 'chair-calendar', label: 'Calendar', about: 'Appointments and college events.', icon: 'calendar', roles: ['chair'], to: ['/calendar'] },
 
-  { id: 'guidance-cases', label: 'Case queue', about: 'Concerns sent to Guidance, and the Case Files you open.', icon: 'hand-heart', tone: 'neutral', roles: ['guidance'], to: ['/cases'] },
-  { id: 'guidance-records', label: 'Student records', about: 'Records of the students in your cases.', icon: 'archive', tone: 'neutral', roles: ['guidance'], to: ['/records'] },
-  { id: 'guidance-messages', label: 'Messages', about: 'Conversations with students about their cases.', icon: 'envelope', tone: 'community', roles: ['guidance'], to: ['/messages'] },
-  { id: 'guidance-restrictions', label: 'Restrictions', about: 'Pause features for a student, with the reason on record.', icon: 'list', roles: ['guidance'], to: ['/restrictions'] },
-  { id: 'guidance-calendar', label: 'Calendar', about: 'Sessions and college events.', icon: 'calendar', roles: ['guidance'], to: ['/calendar'] },
-  { id: 'guidance-directory', label: 'Directory', about: 'Find faculty and offices.', icon: 'users', roles: ['guidance'], to: ['/directory'] },
-
-  { id: 'osas-cases', label: 'Case queue', about: 'Case Files sent to OSAS, and the strikes the Dean recommended.', icon: 'student', tone: 'neutral', roles: ['osas'], to: ['/cases'] },
-  { id: 'osas-records', label: 'Student records', about: 'Strikes, clearance holds and Good Moral reviews.', icon: 'archive', tone: 'neutral', roles: ['osas'], to: ['/records'] },
-  { id: 'osas-restrictions', label: 'Restrictions', about: 'Ask the System Administrator to pause features for a student.', icon: 'list', roles: ['osas'], to: ['/restrictions'] },
-  { id: 'osas-messages', label: 'Messages', about: 'Conversations with students about their cases.', icon: 'envelope', tone: 'community', roles: ['osas'], to: ['/messages'] },
-  { id: 'osas-calendar', label: 'Calendar', about: 'Meetings and college events.', icon: 'calendar', roles: ['osas'], to: ['/calendar'] },
-  { id: 'osas-directory', label: 'Directory', about: 'Find faculty and offices.', icon: 'users', roles: ['osas'], to: ['/directory'] },
 ]
 
 /** The role whose modules Home shows, for people with two roles: the Dean before their professor duties, and so on. */
-export const mainRoleOrder = ['dean', 'chair', 'guidance', 'osas', 'secretary', 'administrator', 'professor', 'organization', 'student']
+export const mainRoleOrder = ['dean', 'chair', 'secretary', 'administrator', 'professor', 'organization', 'student']
 /** Home shows six main modules (QA 19 November: the Dean, who also teaches, had twelve); the menu still has the rest. */
 export const moduleLimit = 6
 

@@ -369,6 +369,15 @@ const roleNavigation: Record<Role, RoleGroup[]> = {
           pageId: "P53",
           icon: "list-checks",
         },
+        // Restrictions and flagged content moved to the Dean on 8 December 2026 (Guidance and OSAS were removed).
+        {
+          label: "Restrictions",
+          href: "/restrictions",
+          pageId: "P35",
+          icon: "prohibit",
+        },
+        // Flagged posts and messages the CCS Secretary sends to the Dean for a decision.
+        { label: "Flagged content", href: "/admin/moderation", pageId: "P49", icon: "flag" },
       ],
     },
     {
@@ -435,123 +444,6 @@ const roleNavigation: Record<Role, RoleGroup[]> = {
     {
       label: "Community",
       entries: [{ label: "Feed", href: "/feed", pageId: "P04", icon: "chats" }],
-    },
-  ],
-  guidance: [
-    {
-      label: "Workspace",
-      entries: [
-        { label: "Home", href: "/home", pageId: "P03", icon: "house" },
-        { label: "Feed", href: "/feed", pageId: "P04", icon: "chats" },
-        {
-          label: "Messages",
-          href: "/messages",
-          pageId: "P11",
-          icon: "envelope",
-        },
-        {
-          label: "Calendar",
-          href: "/calendar",
-          pageId: "P13",
-          icon: "calendar",
-        },
-      ],
-    },
-    {
-      label: "Cases",
-      entries: [
-        { label: "Case files", href: "/cases", pageId: "P21", icon: "tray" },
-      ],
-    },
-    {
-      label: "Records",
-      entries: [
-        {
-          label: "Student records",
-          href: "/records",
-          pageId: "P33",
-          icon: "archive",
-        },
-        {
-          label: "Restrictions",
-          href: "/restrictions",
-          pageId: "P35",
-          icon: "prohibit",
-        },
-      ],
-    },
-  ],
-  // President's Office (restored 2026-11-24): receives only executive-level cases from OSAS.
-  president: [
-    {
-      label: "Workspace",
-      entries: [
-        { label: "Home", href: "/home", pageId: "P03", icon: "house" },
-        { label: "Feed", href: "/feed", pageId: "P04", icon: "chats" },
-      ],
-    },
-    {
-      label: "Cases",
-      entries: [
-        {
-          label: "Executive cases",
-          href: "/cases",
-          pageId: "P21",
-          icon: "tray",
-        },
-      ],
-    },
-  ],
-  osas: [
-    {
-      label: "Workspace",
-      entries: [
-        { label: "Home", href: "/home", pageId: "P03", icon: "house" },
-        { label: "Feed", href: "/feed", pageId: "P04", icon: "chats" },
-        {
-          label: "Messages",
-          href: "/messages",
-          pageId: "P11",
-          icon: "envelope",
-        },
-        {
-          label: "Calendar",
-          href: "/calendar",
-          pageId: "P13",
-          icon: "calendar",
-        },
-      ],
-    },
-    {
-      label: "Cases",
-      entries: [
-        { label: "OSAS cases", href: "/cases", pageId: "P21", icon: "tray" },
-        // Flagged posts and messages the CCS Secretary sends to OSAS for a decision.
-        { label: "Flagged content", href: "/admin/moderation", pageId: "P49", icon: "flag" },
-      ],
-    },
-    {
-      label: "Records",
-      entries: [
-        {
-          label: "Student records",
-          href: "/records",
-          pageId: "P33",
-          icon: "archive",
-        },
-        {
-          label: "Clearance",
-          href: "/clearance",
-          pageId: "P53",
-          icon: "list-checks",
-        },
-        {
-          label: "Restrictions",
-          href: "/restrictions",
-          pageId: "P35",
-          icon: "prohibit",
-        },
-      ],
     },
   ],
   staff: [
@@ -1115,9 +1007,6 @@ export function AppChrome({
       "administrator",
       "chair",
       "dean",
-      "guidance",
-      "osas",
-      "president",
     ].includes(role),
   )
     ? "compact"

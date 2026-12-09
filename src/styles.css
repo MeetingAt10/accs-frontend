@@ -646,8 +646,6 @@ select {
 :root .accs-status[data-office='adviser'] { --office: var(--accs-stage-adviser); }
 :root .accs-status[data-office='chair'] { --office: var(--accs-stage-chair); }
 :root .accs-status[data-office='dean'] { --office: var(--accs-stage-dean); }
-:root .accs-status[data-office='guidance'] { --office: var(--accs-stage-guidance); }
-:root .accs-status[data-office='osas'] { --office: var(--accs-stage-osas); }
 :root .accs-status[data-closed] { background: var(--accs-sunken); color: var(--accs-muted); }
 
 /* Buttons: primary navy, secondary white with a border, ghost (tertiary) in ink; 10px corners, 14px semibold. */

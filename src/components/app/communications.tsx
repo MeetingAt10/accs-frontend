@@ -263,7 +263,8 @@ function MessagesPage({ page }: { page: PageEnvelope }) {
   const isThread = page.pageId === "P12";
   const conversationId = words(conversation.id);
   const officeConversation = members.some((member) =>
-    roles(member.roles).some((role) => ["guidance", "osas"].includes(role)),
+    // The Dean handles cases (8 December 2026); a conversation with the Dean is a reminder to keep case details in the case.
+    roles(member.roles).includes("dean"),
   );
 
   // "1 min ago" moves on by itself (QA 17 November, V3: the times changed only after a reload).

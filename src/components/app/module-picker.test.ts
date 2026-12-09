@@ -75,26 +75,8 @@ describe('module picker tiles', () => {
     ])
   })
 
-  it('gives Guidance six case tiles, each a link', () => {
-    expect(links(session(['guidance'], [...own, '/cases', '/records', '/restrictions', '/directory']))).toEqual([
-      ['guidance-cases', '/cases'],
-      ['guidance-records', '/records'],
-      ['guidance-messages', '/messages'],
-      ['guidance-restrictions', '/restrictions'],
-      ['guidance-calendar', '/calendar'],
-      ['guidance-directory', '/directory'],
-    ])
-  })
-
-  it('gives OSAS six case and record tiles, each a link', () => {
-    expect(links(session(['osas'], [...own, '/cases', '/records', '/restrictions', '/directory']))).toEqual([
-      ['osas-cases', '/cases'],
-      ['osas-records', '/records'],
-      ['osas-restrictions', '/restrictions'],
-      ['osas-messages', '/messages'],
-      ['osas-calendar', '/calendar'],
-      ['osas-directory', '/directory'],
-    ])
+  it('has no tiles for the removed Guidance and OSAS offices (8 December 2026)', () => {
+    for (const role of ['guidance', 'osas']) expect(moduleTiles(session([role], [...own, '/cases', '/records', '/restrictions', '/directory']))).toEqual([])
   })
 
   it('has no tile that is not available yet, and none for the removed offices', () => {
