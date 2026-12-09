@@ -468,6 +468,8 @@ const roleNavigation: Record<Role, RoleGroup[]> = {
       entries: [
         { label: "Home", href: "/home", pageId: "P03", icon: "house" },
         { label: "Announcements", href: "/feed", pageId: "P04", icon: "megaphone" },
+        { label: "Alumni directory", href: "/alumni", pageId: "P58", icon: "graduation-cap" },
+        { label: "Tracer survey", href: "/alumni/survey", pageId: "P59", icon: "list-checks" },
         { label: "Capstone Archive", href: "/archive", pageId: "P55", icon: "books" },
       ],
     },
@@ -539,6 +541,14 @@ const serviceNavigation: RoleGroup[] = [
       { label: "Capstone Archive", href: "/archive", pageId: "P55", icon: "books" },
       { label: "Lab Equipment", href: "/lab", pageId: "P56", icon: "desktop" },
       { label: "Borrow equipment", href: "/lab/borrow", pageId: "P57", icon: "calendar-check" },
+    ],
+  },
+  {
+    label: "Alumni",
+    entries: [
+      { label: "Alumni directory", href: "/alumni", pageId: "P58", icon: "graduation-cap" },
+      { label: "Tracer survey", href: "/alumni/survey", pageId: "P59", icon: "list-checks" },
+      { label: "Graduates", href: "/alumni/graduates", pageId: "P60", icon: "users" },
     ],
   },
 ];
