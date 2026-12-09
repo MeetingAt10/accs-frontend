@@ -2,6 +2,7 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@ta
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { registerSW } from 'virtual:pwa-register'
 
 import { RouteError, RouteNotFound, RoutePending } from '@/components/app/route-fallbacks'
 import { initAnalytics, initObservability } from '@/lib/observability'
@@ -72,6 +73,15 @@ new MutationObserver(rememberTheme).observe(document.documentElement, { attribut
 
 void initObservability()
 initAnalytics(router)
+
+// A tab keeps running the app it loaded, so after a deploy people kept seeing old screens (9 December 2026: an alumni
+// account still refused Home). Load the new version as soon as its service worker takes over, and look for one hourly.
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, registration) {
+    if (registration) setInterval(() => void registration.update(), 60 * 60 * 1000)
+  },
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
