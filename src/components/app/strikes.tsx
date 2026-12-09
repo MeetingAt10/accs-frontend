@@ -9,9 +9,9 @@ import { formatDate, formatDateTime } from '@/lib/format'
 import { Empty, Panel, StatusChip, type Tone } from '@/components/app/page-shell'
 import './strikes.css'
 
-// Strikes (decided 11 November 2026): the Dean recommends a strike while a case is with the Dean, against a student the
-// concern names; OSAS confirms or rejects it once the case reaches OSAS. Only a confirmed strike counts, and three unsettled
-// strikes put the student's clearance on hold until OSAS records a settlement (letter or reprimand).
+// Strikes (decided 8 December 2026): the Dean records a strike while a case is with the Dean, against a student the
+// concern names, and it counts at once. A recommendation stored before then waits for the Dean to confirm or reject it.
+// Three unsettled strikes put the student's clearance on hold until the Dean records a settlement (letter or reprimand).
 
 type Item = Record<string, unknown>
 const object = (value: unknown): Item => value && typeof value === 'object' && !Array.isArray(value) ? value as Item : {}
@@ -66,7 +66,7 @@ function StrikeRows({ strikes, showStudent = false, showCase = true }: { strikes
               </p>
               {people && <p className="st-row__meta">{people}</p>}
               {text(strike.note) && <p className="st-row__note">{text(strike.note)}</p>}
-              {text(strike.decisionNote) && <p className="st-row__note">{status === 'rejected' ? 'Reason: ' : 'OSAS: '}{text(strike.decisionNote)}</p>}
+              {text(strike.decisionNote) && <p className="st-row__note">{status === 'rejected' ? 'Reason: ' : 'Note: '}{text(strike.decisionNote)}</p>}
             </div>
             <time className="st-row__time" dateTime={text(strike.decidedAt, text(strike.at))}>{formatDate(strike.decidedAt ?? strike.at)}</time>
           </li>
@@ -76,25 +76,23 @@ function StrikeRows({ strikes, showStudent = false, showCase = true }: { strikes
   )
 }
 
-/** Case page (P22): the Dean recommends, OSAS confirms or rejects, and both see the case's strikes. */
+/** Case page (P22): the Dean records strikes, decides any recommendation stored before 8 December 2026, and sees the case's strikes. */
 export function CaseStrikes({ report }: { report: Item }) {
-  const canRecommend = report.canRecommendStrike === true
+  const canRecord = report.canRecordStrike === true
   const canDecide = report.canDecideStrike === true
   const strikes = list(report.strikes)
-  if (!canRecommend && !canDecide && !strikes.length) return null
+  if (!canRecord && !canDecide && !strikes.length) return null
   const pending = strikes.filter((strike) => strikeStatus(strike) === 'recommended')
   return (
     <Panel title="Strikes">
-      {canRecommend && <RecommendStrike report={report} strikes={strikes} />}
-      {canDecide && (pending.length
-        ? <div className="accs-stack accs-stack--tight">{pending.map((strike) => <DecideStrike key={text(strike.id)} strike={strike} />)}</div>
-        : !strikes.length && <p className="st-hint">The Dean recommended no strike on this case.</p>)}
+      {canDecide && pending.length > 0 && <div className="accs-stack accs-stack--tight">{pending.map((strike) => <DecideStrike key={text(strike.id)} strike={strike} />)}</div>}
+      {canRecord && <RecordStrike report={report} strikes={strikes} />}
       {strikes.length > 0 && <StrikeRows strikes={strikes} showStudent />}
     </Panel>
   )
 }
 
-function RecommendStrike({ report, strikes }: { report: Item; strikes: Item[] }) {
+function RecordStrike({ report, strikes }: { report: Item; strikes: Item[] }) {
   const candidates = list(report.strikeCandidates)
   // A student who already has a strike on this case that was not rejected cannot get another.
   const taken = new Set(strikes.filter((strike) => strikeStatus(strike) !== 'rejected').map((strike) => text(object(strike.student).id)))
@@ -102,22 +100,22 @@ function RecommendStrike({ report, strikes }: { report: Item; strikes: Item[] })
   const [studentId, setStudentId] = useState('')
   const [note, setNote] = useState('')
   const action = useStrikeAction('P22')
-  if (!candidates.length) return <p className="st-hint">This concern names no student, so there is no one to recommend a strike against.</p>
+  if (!candidates.length) return <p className="st-hint">This concern names no student, so there is no one to record a strike against.</p>
   if (!open.length) return <p className="st-hint">Every student this concern names already has a strike on it.</p>
   const chosen = open.some((person) => text(person.id) === studentId) ? studentId : ''
   const send = () => action.mutate(
-    { action: 'recommendStrike', payload: { studentId: chosen, reportId: text(report.id), note: note.trim() } },
+    { action: 'recordStrike', payload: { studentId: chosen, reportId: text(report.id), note: note.trim() } },
     { onSuccess: () => { setStudentId(''); setNote('') } },
   )
   return (
     <form className="accs-stack accs-stack--tight" onSubmit={(event) => { event.preventDefault(); if (chosen && note.trim()) send() }}>
-      <p className="st-hint">Recommend a strike against a student this concern names. OSAS confirms or rejects it when the case reaches them; only a confirmed strike counts.</p>
+      <p className="st-hint">Record a strike against a student this concern names. It counts at once; three unsettled strikes put the student’s clearance on hold.</p>
       <Select label="Student" placeholder="Choose a student" isRequired selectedKey={chosen || null} onSelectionChange={(key) => setStudentId(String(key ?? ''))}>
         {open.map((person) => <SelectOption id={text(person.id)} key={text(person.id)}>{[nameOf(person), text(person.studentId)].filter(Boolean).join(' · ')}</SelectOption>)}
       </Select>
-      <TextArea label="Note for OSAS" isRequired maxLength={1000} value={note} onChange={setNote} description="What happened, and why it should count as a strike." />
-      {action.error && <Alert tone="danger" title="The strike was not recommended">{apiErrorText(action.error)}</Alert>}
-      <div><Button type="submit" loading={action.isPending} isDisabled={!chosen || !note.trim()}>Recommend a strike</Button></div>
+      <TextArea label="Note" isRequired maxLength={1000} value={note} onChange={setNote} description="What happened, and why it should count as a strike." />
+      {action.error && <Alert tone="danger" title="The strike was not recorded">{apiErrorText(action.error)}</Alert>}
+      <div><Button type="submit" loading={action.isPending} isDisabled={!chosen || !note.trim()}>Record strike</Button></div>
     </form>
   )
 }
@@ -152,7 +150,7 @@ function DecideStrike({ strike }: { strike: Item }) {
   )
 }
 
-/** Student record (P34): clearance with its reasons, the student's strikes, settlements, and OSAS's settlement form. */
+/** Student record (P34): clearance with its reasons, the student's strikes, settlements, and the Dean's settlement form. */
 export function StudentStrikes({ record, studentId }: { record: Item; studentId: string }) {
   const strikes = list(record.strikes)
   const settlements = list(record.strikeSettlements)
@@ -168,7 +166,7 @@ export function StudentStrikes({ record, studentId }: { record: Item; studentId:
         {reasons.length > 0 && <ul className="st-list">{reasons.map((reason, index) => <li key={text(reason.kind) + index}>{text(reason.message)}</li>)}</ul>}
       </Panel>
       <Panel title="Strikes">
-        {strikes.length ? <StrikeRows strikes={strikes} /> : <Empty title="No strikes">Strikes the Dean recommends and OSAS confirms show here.</Empty>}
+        {strikes.length ? <StrikeRows strikes={strikes} /> : <Empty title="No strikes">Strikes the Dean records show here.</Empty>}
       </Panel>
       {settlements.length > 0 && (
         <Panel title="Settlements">

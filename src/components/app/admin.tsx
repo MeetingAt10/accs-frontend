@@ -98,9 +98,6 @@ const roles: Role[] = [
   "chair",
   "dean",
   "administrator",
-  "guidance",
-  "osas",
-  "president",
   "secretary",
 ];
 const SHORT: Record<string, string> = {
@@ -111,9 +108,6 @@ const SHORT: Record<string, string> = {
   chair: "Chair",
   dean: "Dean",
   administrator: "System admin",
-  guidance: "Guidance",
-  osas: "OSAS",
-  president: "President",
   secretary: "Secretary",
 };
 const FULL: Record<string, string> = {
@@ -123,10 +117,7 @@ const FULL: Record<string, string> = {
   staff: "CCS staff",
   chair: "Program chair",
   dean: "Dean",
-  administrator: "System Administrator",
-  guidance: "Guidance",
-  osas: "OSAS",
-  president: "President's Office",
+  administrator: "System Admin",
   secretary: "CCS secretary",
 };
 const roleShort = (role: string) => SHORT[role] ?? cap(role);
@@ -327,7 +318,7 @@ const DECISIONS: Record<string, string> = {
   warn: "Removed, author warned",
   refer: "Referred to the CCS Secretary",
   dismiss: "Flag dismissed, content shown again",
-  osas: "Sent to OSAS",
+  dean: "Sent to the Dean",
 };
 
 /** How each decision reads as a choice; the API says which ones the reader may make (decided 19 November 2026). */
@@ -335,9 +326,9 @@ const DECISION_CHOICES: Record<string, { label: string; description?: string }> 
   keep: { label: "Keep, no action" },
   remove: { label: "Remove content" },
   warn: { label: "Remove and warn the author" },
-  refer: { label: "Refer to the CCS Secretary", description: "The CCS Secretary dismisses the flag or sends it to OSAS." },
+  refer: { label: "Refer to the CCS Secretary", description: "The CCS Secretary dismisses the flag or sends it to the Dean." },
   dismiss: { label: "Dismiss the flag", description: "The content is shown again. Nothing else happens." },
-  osas: { label: "Send to OSAS", description: "OSAS reviews it and decides. The content stays hidden until then." },
+  dean: { label: "Send to the Dean", description: "The Dean reviews it and decides. The content stays hidden until then." },
 };
 
 /* ---------- P48 Permission matrix ---------- */
@@ -998,7 +989,7 @@ function UsersPage({ page }: { page: PageEnvelope }) {
       <PageHeader
         crumbs={trail({ label: "Users" })}
         title="Users and roles"
-        description="Role changes take effect right away and go in the audit trail. Only the System Administrator and the CCS Secretary see this list; students and staff never see each other's roles here."
+        description="Role changes take effect right away and go in the audit trail. Only the System Admin and the CCS Secretary see this list; students and staff never see each other's roles here."
         actions={
           <Button
             variant="secondary"
@@ -1577,7 +1568,7 @@ function ModerationReview({
   const session = useQuery(sessionQuery());
   const canManageRestrictions = session.data ? canOpenPath(session.data, "/restrictions") : false;
   // The decisions this reader may make now: a moderator on a pending item, the CCS Secretary on a referred one (dismiss
-  // or send to OSAS), OSAS on one sent to it. Before, the panel showed only on pending items, so the Secretary could only read.
+  // or send to the Dean), the Dean on one sent to the Dean. Before, the panel showed only on pending items, so the Secretary could only read.
   const decisions = (Array.isArray(page.data.decisions) ? page.data.decisions : []).map(String).filter((key) => key in DECISION_CHOICES);
   const [decision, setDecision] = useState("");
   const chosenDecision = decisions.includes(decision) ? decision : decisions[0] ?? "";
@@ -2202,7 +2193,7 @@ export function AdminScreen({ pageId }: { pageId: string }) {
   const has = (key: string) => session.data?.permissions.includes(key) === true;
   const roleAllowed =
     session.data?.user.roles.includes("administrator") === true ||
-    (["P49", "P50"].includes(pageId) && ["moderation.referral", "moderation.osas"].some(has)) ||
+    (["P49", "P50"].includes(pageId) && ["moderation.referral", "moderation.dean"].some(has)) ||
     (["P46", "P47", "P48"].includes(pageId) && has("role.manage"));
   if (session.isPending || page.isPending)
     return <PageLoading pageId={pageId} title={pageTitles[pageId] || "Administration"} />;

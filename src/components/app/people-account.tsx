@@ -93,14 +93,14 @@ function FactRows({ rows }: { rows: [string, ReactNode][] }) {
 }
 
 /**
- * Which office a person is in, for the Directory filter: by role first, then by the office name. OSAS staff have the
- * office written out ("Office of Student Affairs and Services"), so matching the word "OSAS" missed them (QA 17 November).
+ * Which office a person is in, for the Directory filter, from the office name. Guidance and OSAS stopped being ACCS roles on
+ * 8 December 2026, but their staff are still in the directory as CCS Staff with their office written out ("Office of Student
+ * Affairs and Services"), so matching the word "OSAS" alone missed them (QA 17 November).
  */
 function officeOf(person: Record<string, unknown>) {
-  const roles = strings(person.roles)
   const office = word(person.office).toLowerCase()
-  if (roles.includes("osas") || /osas|student affairs/.test(office)) return "OSAS"
-  if (roles.includes("guidance") || office.includes("guidance")) return "Guidance"
+  if (/osas|student affairs/.test(office)) return "OSAS"
+  if (office.includes("guidance")) return "Guidance"
   return "CCS"
 }
 

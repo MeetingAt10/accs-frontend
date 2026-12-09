@@ -5,10 +5,11 @@ import { officeOf } from './page-shell'
 describe('officeOf', () => {
   it('names the office a case status points to', () => {
     expect(officeOf('Escalated to Program Chair')).toBe('chair')
-    expect(officeOf('Escalated to Guidance Office')).toBe('guidance')
-    expect(officeOf('Case File at Guidance')).toBe('guidance')
+    expect(officeOf('Case File at Dean')).toBe('dean')
     expect(officeOf('Escalated to Dean')).toBe('dean')
-    expect(officeOf('Escalated to OSAS')).toBe('osas')
+    // Guidance and OSAS are no longer stages (8 December 2026), so an old status naming them gets no office color.
+    expect(officeOf('Escalated to OSAS')).toBeUndefined()
+    expect(officeOf('Case File at Guidance')).toBeUndefined()
     expect(officeOf('With adviser')).toBe('adviser')
   })
 

@@ -98,16 +98,14 @@ export type Tone = 'ok' | 'warn' | 'danger' | 'info' | 'accent' | 'neutral'
 
 /** Dot + label status chip. Always text, never color alone. */
 /**
- * The office a case status names ("Escalated to Program Chair", "Case File at Guidance"), so each office has its own color,
+ * The office a case status names ("Escalated to Program Chair", "Case File at Dean"), so each office has its own color,
  * the same as its role color in the Directory (QA 19 November: every escalation looked the same blue).
  */
 export function officeOf(status: string) {
   const s = status.toLowerCase()
-  if (!/(escalat|with |at guidance|at osas|case file|transfer|submitted to)/.test(s)) return undefined
+  if (!/(escalat|with |case file|transfer|submitted to)/.test(s)) return undefined
   if (s.includes('program chair') || /\bchair\b/.test(s)) return 'chair'
   if (s.includes('dean')) return 'dean'
-  if (s.includes('guidance')) return 'guidance'
-  if (s.includes('osas')) return 'osas'
   if (s.includes('adviser')) return 'adviser'
   return undefined
 }
@@ -131,7 +129,7 @@ export function toneFor(status: string): Tone {
   if (/(resolved|completed|approved|booked|published|active|submitted|done|closed|ok|healthy|confirmed|\bclear(ed)?\b|\bfinished\b|\bkept\b|good standing|\blow\b)/.test(s)) return 'ok'
   if (/(declined|rejected|removed|cancel|overdue|high|urgent|failed|restricted|suspended|missing|on hold|paused)/.test(s)) return 'danger'
   if (/(pending|requested|review|draft|waiting|medium|due|open|not started|important)/.test(s)) return 'warn'
-  if (/(new|in progress|escalat|with |transfer|case file|at guidance|at osas|ongoing|scheduled)/.test(s)) return 'info'
+  if (/(new|in progress|escalat|with |transfer|case file|ongoing|scheduled)/.test(s)) return 'info'
   return 'neutral'
 }
 

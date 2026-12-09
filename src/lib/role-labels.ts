@@ -1,5 +1,5 @@
 // Role names come from the session (`roleLabels`, sent by the API with every session), so a rename on the server, such as
-// the administrator becoming the System Administrator, reaches every screen. These are the same names, for the moment
+// the administrator becoming the System Admin, reaches every screen. These are the same names, for the moment
 // before the session loads.
 export const defaultRoleLabels: Record<string, string> = {
   student: 'Student',
@@ -8,9 +8,7 @@ export const defaultRoleLabels: Record<string, string> = {
   staff: 'CCS Staff',
   chair: 'Program Chair',
   dean: 'Dean',
-  administrator: 'System Administrator',
-  guidance: 'Guidance',
-  osas: 'OSAS',
+  administrator: 'System Admin',
   secretary: 'CCS Secretary',
 }
 

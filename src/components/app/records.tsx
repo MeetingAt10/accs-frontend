@@ -781,9 +781,9 @@ function ClusterReview({ page }: { page: PageEnvelope }) {
 
 /* ---------- Analytics ---------- */
 
-const stages = ["adviser", "chair", "dean", "guidance", "osas", "executive"];
+const stages = ["adviser", "chair", "dean"];
 /** Office names for case stages ("Chair" and "Osas" read as typos; QA 17 November, V3). */
-const stageOffice: Record<string, string> = { adviser: "Adviser", chair: "Program Chair", dean: "Dean", guidance: "Guidance Office", osas: "OSAS", executive: "President's Office" };
+const stageOffice: Record<string, string> = { adviser: "Adviser", chair: "Program Chair", dean: "Dean" };
 /** Case analytics periods: days back from today, counting today. */
 const analyticsPeriods = [
   { id: "7", label: "Last 7 days" },
@@ -797,7 +797,7 @@ const cap = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 /** Severity colors in analytics: High red, Medium yellow, Low green (QA 19 November). */
 const analyticsSeverityTone: Record<string, "danger" | "warn" | "ok" | undefined> = { high: "danger", medium: "warn", low: "ok" };
 
-/** The stage key for an office name from the API ("Guidance Office" is guidance), else the stage at that position. */
+/** The stage key for an office name from the API ("Program Chair" is chair), else the stage at that position. */
 const stageOf = (label: string, index: number) =>
   stages.find((stage) => stageOffice[stage] === label) ?? stages[index] ?? "";
 const stageColor = (stage: string) => (stages.includes(stage) ? `var(--accs-stage-${stage})` : undefined);
@@ -1186,19 +1186,10 @@ function RecordList({ page }: { page: PageEnvelope }) {
   const [restricted, setRestricted] = useState(false);
   const session = useQuery(sessionQuery());
   // The role that decides the scope, whatever order the roles are stored in (QA 17 November: a Chair stored as
-  // professor first was shown "Students under OSAS authority" and every program).
+  // professor first was shown every program).
   const roles = session.data?.user.roles ?? [];
-  const role = ["chair", "dean", "guidance", "osas"].find((candidate) => roles.includes(candidate as never));
-  const scope =
-    role === "chair"
-      ? `${word(session.data?.user.program)} program`
-      : role === "dean"
-        ? "CCS students"
-        : role === "guidance"
-          ? "Students in Guidance cases"
-          : "Students under OSAS authority";
-  // Guidance and OSAS see a student only once a case reaches their office (offense records stay restricted).
-  const caseScoped = role === "guidance" || role === "osas";
+  const role = ["chair", "dean"].find((candidate) => roles.includes(candidate as never));
+  const scope = role === "chair" ? `${word(session.data?.user.program)} program` : "CCS students";
   // Every CCS program for readers who see the whole college (BSIS was missing while no BSIS student was listed); a
   // Program Chair sees only their program, so they get no program filter.
   const programs = role === "chair"
@@ -1389,9 +1380,7 @@ function RecordList({ page }: { page: PageEnvelope }) {
           >
             {filtered
               ? "Change the search or clear a filter."
-              : caseScoped
-                ? "Students appear here once a case reaches your office. Other students are not listed."
-                : undefined}
+              : undefined}
           </Empty>
         </Panel>
       )}
@@ -1577,9 +1566,8 @@ function StudentRecord({
   );
   const session = useQuery(sessionQuery());
   const roles = session.data?.user.roles ?? [];
-  const canGoodMoral = roles.some(
-    (role) => role === "guidance" || role === "osas",
-  );
+  // Good Moral reviews moved to the Dean on 8 December 2026.
+  const canGoodMoral = roles.includes("dean");
   const accessHistory = Array.isArray(record.accessHistory)
     ? items(record.accessHistory).sort(
         (left, right) =>
@@ -1714,10 +1702,10 @@ function StudentRecord({
                 Announcements, academic information, the assistant, and
                 permitted professor messages stay available.
               </Note>
-              {(roles.includes("guidance") || roles.includes("osas")) && (
+              {roles.includes("dean") && (
                 <RecordRestrictionActions
                   restrictions={restrictions}
-                  osas={roles.includes("osas")}
+                  decides
                 />
               )}
             </>
@@ -1744,7 +1732,8 @@ function RestrictionManagement({ page }: { page: PageEnvelope }) {
   const panelId = useId();
   const userRoles = session.data?.user.roles ?? [];
   const admin = userRoles.includes("administrator");
-  const canRefer = userRoles.includes("guidance") || userRoles.includes("osas");
+  // The Dean records restriction decisions and referrals; the System Admin applies them (8 December 2026).
+  const canRefer = userRoles.includes("dean");
   const action = useAction("P35");
   const students = items(page.data.students);
   const restrictions = items(page.data.restrictions);
@@ -1848,9 +1837,7 @@ function RestrictionManagement({ page }: { page: PageEnvelope }) {
           description={
             admin
               ? "All students"
-              : userRoles.includes("guidance")
-                ? "Students in Guidance cases"
-                : "Students under OSAS authority"
+              : "CCS students"
           }
           actions={admin ? <Button onPress={openApply}>Apply restriction</Button> : undefined}
         />
@@ -1930,7 +1917,7 @@ function RestrictionManagement({ page }: { page: PageEnvelope }) {
             ) : (
               <Panel>
                 <Empty title={referrals.length ? "No requests match" : "No change requests"}>
-                  {referrals.length ? "Clear the search or choose another program." : "Guidance and OSAS requests to change a restriction show up here."}
+                  {referrals.length ? "Clear the search or choose another program." : "The Dean's requests to change a restriction show up here."}
                 </Empty>
               </Panel>
             )
@@ -1987,7 +1974,7 @@ function RestrictionManagement({ page }: { page: PageEnvelope }) {
             )}
             {opened.active === true && canRefer && (
               requesting
-                ? <RestrictionRequestForm restriction={{ ...opened, studentId: object(opened.student).id }} onClose={() => setRequesting(false)} />
+                ? <RestrictionRequestForm restriction={{ ...opened, studentId: object(opened.student).id }} onClose={() => setRequesting(false)} decides />
                 : <div><Button variant="secondary" onPress={() => setRequesting(true)}>Request change</Button></div>
             )}
           </div>
@@ -2218,12 +2205,12 @@ function RestrictionRequestForm({
   restriction,
   onClose,
   pageId = "P35",
-  osas = false,
+  decides = false,
 }: {
   restriction: Item;
   onClose: () => void;
   pageId?: string;
-  osas?: boolean;
+  decides?: boolean;
 }) {
   const action = useAction(pageId);
   const [change, setChange] = useState("Lift");
@@ -2232,16 +2219,16 @@ function RestrictionRequestForm({
   return (
     <div className="rc-form">
       <Select
-        label={osas ? "Decision or requested change" : "Requested change"}
+        label={decides ? "Decision or requested change" : "Requested change"}
         selectedKey={change}
         onSelectionChange={(key) => setChange(String(key))}
       >
         <SelectOption id="Lift">Lift</SelectOption>
         <SelectOption id="Shorten">Shorten</SelectOption>
         <SelectOption id="Extend">Extend</SelectOption>
-        {osas && <SelectOption id="Review">Review or refer</SelectOption>}
+        {decides && <SelectOption id="Review">Review or refer</SelectOption>}
       </Select>
-      {osas && (
+      {decides && (
         <TextField
           label="Decision reference"
           isRequired
@@ -2257,7 +2244,7 @@ function RestrictionRequestForm({
       )}
       <div className="rc-form__actions">
         <Button
-          isDisabled={!reason.trim() || (osas && !decisionReference.trim())}
+          isDisabled={!reason.trim() || (decides && !decisionReference.trim())}
           loading={action.isPending}
           onPress={() =>
             action.mutate(
@@ -2275,7 +2262,7 @@ function RestrictionRequestForm({
             )
           }
         >
-          {osas ? "Record referral" : "Send request"}
+          {decides ? "Record referral" : "Send request"}
         </Button>
         <Button variant="secondary" onPress={onClose}>
           Cancel
@@ -2287,10 +2274,10 @@ function RestrictionRequestForm({
 
 function RecordRestrictionActions({
   restrictions,
-  osas,
+  decides,
 }: {
   restrictions: Item[];
-  osas: boolean;
+  decides: boolean;
 }) {
   const [requestId, setRequestId] = useState("");
   const active = restrictions.filter(
@@ -2321,7 +2308,7 @@ function RecordRestrictionActions({
                     variant="secondary"
                     onPress={() => setRequestId(requestId === id ? "" : id)}
                   >
-                    {osas ? "Record decision or referral" : "Request change"}
+                    {decides ? "Record decision or referral" : "Request change"}
                   </Button>
                 </div>
               </div>
@@ -2338,7 +2325,7 @@ function RecordRestrictionActions({
                       restriction={restriction}
                       onClose={() => setRequestId("")}
                       pageId="P34"
-                      osas={osas}
+                      decides={decides}
                     />
                   </motion.div>
                 )}
@@ -2347,7 +2334,7 @@ function RecordRestrictionActions({
           );
         })}
       </ul>
-      {osas && (
+      {decides && (
         <p className="rc-policy rc-policy--pad">
           A request records a referral.
           It does not apply or lift a restriction.
@@ -2442,8 +2429,8 @@ function StandingPage({ page }: { page: PageEnvelope }) {
         details.
       </Note>
       <p>
-        <Link variant="standalone" href="/directory?q=Guidance">
-          Contact the Guidance Office
+        <Link variant="standalone" href="/directory?q=Dean">
+          Contact the Dean's office
         </Link>
       </p>
     </Screen>
@@ -2601,7 +2588,7 @@ function ClearanceList({ page }: { page: PageEnvelope }) {
       ) : (
         <Empty title="No students match">Change the filters to see more students.</Empty>
       )}
-      <Note>Clearance is on hold when the last closed evaluation cycle is not finished, or when strikes are not settled with OSAS.</Note>
+      <Note>Clearance is on hold when the last closed evaluation cycle is not finished, or when strikes are not settled with the Dean.</Note>
     </Screen>
   );
 }

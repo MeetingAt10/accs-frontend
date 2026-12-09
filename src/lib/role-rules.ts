@@ -3,7 +3,8 @@
 // account pairs only with the student role. Only students have a section, one letter.
 
 // The role sets the API accepts (its roleSets): a role can be ticked when the chosen roles still fit inside one of them.
-const roleSets = [['student', 'organization'], ['professor', 'dean'], ['professor', 'chair'], ['secretary'], ['osas'], ['guidance'], ['administrator']]
+// CCS Staff holds the accounts of the offices removed on 8 December 2026 (Guidance, OSAS, President's Office).
+const roleSets = [['student', 'organization'], ['professor', 'dean'], ['professor', 'chair'], ['secretary'], ['staff'], ['administrator']]
 
 /** Whether `role` can be ticked next to the roles already chosen. A ticked role can always be unticked. */
 export function canAddRole(chosen: readonly string[], role: string) {
