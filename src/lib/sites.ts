@@ -5,7 +5,7 @@ import type { Role } from '@/lib/api'
 // ACCS module sites (docs/deltas/2026-11-05-one-portal-host.md). A site is a navigation group on the one portal host;
 // route permissions and API checks are unchanged.
 
-export type SiteId = 'portal' | 'forums' | 'schedule' | 'cases' | 'evaluations' | 'records' | 'admin'
+export type SiteId = 'portal' | 'forums' | 'schedule' | 'cases' | 'evaluations' | 'records' | 'admin' | 'services'
 
 export type Site = {
   id: SiteId
@@ -84,6 +84,17 @@ export const sites: Site[] = [
     modules: ['CHR-03', 'CHR-05', 'DEAN-05', 'GUD-03', 'GUD-04', 'OSAS-02', 'OSAS-03', 'ADM-03'],
   },
   {
+    // The proposal's portals (9 December 2026): the Capstone Archive and Lab Equipment so far.
+    id: 'services',
+    label: 'Services',
+    purpose: 'Capstone archive and laboratory equipment.',
+    icon: 'books',
+    lane: 'neutral',
+    prefixes: ['/archive', '/lab'],
+    landings: ['/archive', '/lab', '/lab/borrow'],
+    modules: [],
+  },
+  {
     id: 'admin',
     label: 'Admin',
     purpose: 'Accounts, roles, moderation, restrictions, audit, and monitoring.',
@@ -120,6 +131,7 @@ export const siteRoles: Record<SiteId, Role[] | 'all'> = {
   evaluations: ['student', 'professor', 'chair', 'dean'],
   records: ['chair', 'dean', 'administrator', 'secretary'],
   admin: ['administrator', 'dean', 'secretary'],
+  services: 'all',
 }
 
 /**

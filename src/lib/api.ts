@@ -7,6 +7,7 @@ export type Role =
   | 'dean'
   | 'administrator'
   | 'secretary'
+  | 'alumni'
 
 export interface SessionUser {
   id: string
@@ -279,6 +280,17 @@ export async function sendMaterialFile(upload: MaterialUpload['upload'], file: F
   const response = await fetch(upload.url, { method: upload.method, headers, body: file })
   if (!response.ok) throw new ApiError("The file couldn't be uploaded. Try again.", response.status)
 }
+
+/** Starts a capstone PDF upload for a paper (Capstone Archive, P55). */
+export const startPaperUpload = (paperId: string, input: { fileName: string; contentType: string; size: number }) =>
+  post<Recorded<{ upload: MaterialUpload['upload']; file: { fileName: string; size: number } }>>('/archive/papers/' + encodeURIComponent(paperId) + '/upload', input)
+
+/** Confirms a capstone PDF once it has been sent to the signed address. */
+export const completePaperUpload = (paperId: string) =>
+  post<Recorded<Record<string, unknown>>>('/archive/papers/' + encodeURIComponent(paperId) + '/upload/complete', {})
+
+/** Opens a capstone PDF: the API checks access, then redirects to a short-lived link. */
+export const paperFilePath = (paperId: string, inline = false) => `${baseUrl}/archive/papers/${encodeURIComponent(paperId)}/file${inline ? '?inline=1' : ''}`
 
 /** A file sent with a message (MeetingAt10/accs-backend#90). */
 export type MessageFile = { id: string; fileName: string; contentType: string; size: number }

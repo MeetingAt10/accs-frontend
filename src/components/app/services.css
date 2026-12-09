@@ -1,0 +1,29 @@
+/* The proposal's portal screens: Capstone Archive and Lab Equipment (9 December 2026). */
+.sv-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.sv-filters > * { min-width: 180px; }
+.sv-filters > :first-child { flex: 1 1 260px; }
+.sv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+.sv-row { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+.sv-row--split { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px; }
+.sv-row__title { font-weight: 600; color: var(--color-fg, inherit); overflow-wrap: anywhere; margin: 0; }
+a.sv-row__title { text-decoration: none; }
+a.sv-row__title:hover { text-decoration: underline; }
+.sv-row__excerpt { margin: 0; color: var(--color-fg-muted, inherit); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sv-hint { margin: 0; font-size: 0.875rem; color: var(--color-fg-muted, inherit); overflow-wrap: anywhere; }
+.sv-warn { margin: 0; font-size: 0.875rem; color: var(--color-warning-fg, #b45309); overflow-wrap: anywhere; }
+.sv-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sv-abstract { margin: 0; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.sv-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 20px; margin: 0; }
+.sv-facts dt { color: var(--color-fg-muted, inherit); }
+.sv-facts dd { margin: 0; overflow-wrap: anywhere; }
+.sv-upload { display: grid; gap: 8px; }
+.sv-file { display: grid; gap: 4px; }
+.sv-file__label { font-weight: 600; font-size: 0.875rem; }
+.sv-link-button {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 8px; font-weight: 600; font-size: 0.875rem;
+  background: var(--color-primary, #18181b); color: var(--color-primary-fg, #fff); text-decoration: none;
+}
+.sv-link-button--secondary { background: transparent; color: inherit; border: 1px solid var(--color-border, #d4d4d8); }
+@media (max-width: 640px) { .sv-row--split { grid-template-columns: minmax(0, 1fr); } }
+/* Chips and buttons keep their own width in a one-column row. */
+.sv-row > :not(p):not(a) { justify-self: start; }

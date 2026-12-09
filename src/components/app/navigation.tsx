@@ -71,6 +71,7 @@ type RoleGroup = { label: string; entries: RoleEntry[] };
 function navigationGroups(session: Session) {
   return [
     ...session.user.roles.flatMap((role) => roleNavigation[role] ?? []),
+    ...serviceNavigation,
     ...accountNavigation,
   ];
 }
@@ -455,6 +456,20 @@ const roleNavigation: Record<Role, RoleGroup[]> = {
         { label: "Directory", href: "/directory", pageId: "P37", icon: "users" },
       ],
     },
+    {
+      label: "Laboratory",
+      entries: [{ label: "Lab Equipment", href: "/lab", pageId: "P56", icon: "desktop" }],
+    },
+  ],
+  // Alumni (9 December 2026): their own account and the Capstone Archive for now; the alumni portals add more.
+  alumni: [
+    {
+      label: "Workspace",
+      entries: [
+        { label: "Home", href: "/home", pageId: "P03", icon: "house" },
+        { label: "Capstone Archive", href: "/archive", pageId: "P55", icon: "books" },
+      ],
+    },
   ],
   secretary: [
     {
@@ -514,6 +529,18 @@ function BellCloser({ closeRef }: { closeRef: React.RefObject<(() => void) | und
   }, [closeRef, state]);
   return null;
 }
+
+/** The proposal's portals, for every role whose pages allow them (each entry is shown only when its page is). */
+const serviceNavigation: RoleGroup[] = [
+  {
+    label: "Services",
+    entries: [
+      { label: "Capstone Archive", href: "/archive", pageId: "P55", icon: "books" },
+      { label: "Lab Equipment", href: "/lab", pageId: "P56", icon: "desktop" },
+      { label: "Borrow equipment", href: "/lab/borrow", pageId: "P57", icon: "calendar-check" },
+    ],
+  },
+];
 
 export const accountNavigation: RoleGroup[] = [
   {

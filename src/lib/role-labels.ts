@@ -10,6 +10,7 @@ export const defaultRoleLabels: Record<string, string> = {
   dean: 'Dean',
   administrator: 'System Admin',
   secretary: 'CCS Secretary',
+  alumni: 'Alumni',
 }
 
 let sessionLabels: Record<string, string> = {}

@@ -51,11 +51,15 @@ export const pageTitles: Record<string, string> = {
   P52: 'Monitoring',
   P54: 'Faculty load',
   P53: 'Clearance',
+  P55: 'Capstone Archive',
+  P56: 'Lab Equipment',
+  P57: 'Borrow equipment',
   accounts: 'Accounts',
 }
 
 export const routePermission: Record<string, string | string[]> = {
-  P03: 'feed.read',
+  // Home opens on own-account access too, as the API allows: alumni have no Feed (9 December 2026).
+  P03: ['feed.read', 'self.manage'],
   P04: 'feed.read',
   P05: 'post.create',
   P06: 'feed.read',
@@ -108,6 +112,9 @@ export const routePermission: Record<string, string | string[]> = {
   P52: 'audit.view',
   P54: 'load.manage',
   P53: 'clearance.view',
+  P55: 'archive.read',
+  P56: 'lab.manage',
+  P57: 'lab.borrow',
   accounts: ['account.activateSecretary', 'account.provision'],
 }
 
@@ -123,6 +130,9 @@ export function pageAllowed(session: { allowedPages: string[]; permissions?: str
 export function pageIdForPath(path: string) {
   const rules: Array<[RegExp, string]> = [
     [/^\/clearance$/, 'P53'],
+    [/^\/archive(\/[^/]+)?$/, 'P55'],
+    [/^\/lab\/borrow$/, 'P57'],
+    [/^\/lab$/, 'P56'],
     [/^\/faculty-load$/, 'P54'],
     [/^\/admin\/users\/[^/]+$/, 'P47'],
     [/^\/admin\/users$/, 'P46'],
