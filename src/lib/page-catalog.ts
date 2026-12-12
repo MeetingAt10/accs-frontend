@@ -52,6 +52,7 @@ export const pageTitles: Record<string, string> = {
   P54: 'Faculty load',
   P53: 'Clearance',
   P55: 'Capstone Archive',
+  P64: 'CCS News',
   P56: 'Lab Equipment',
   P57: 'Borrow equipment',
   P58: 'Alumni directory',
@@ -119,6 +120,7 @@ export const routePermission: Record<string, string | string[]> = {
   P54: 'load.manage',
   P53: 'clearance.view',
   P55: 'archive.read',
+  P64: 'news.read',
   P56: 'lab.manage',
   P57: 'lab.borrow',
   P58: 'alumni.directory',
@@ -143,6 +145,7 @@ export function pageIdForPath(path: string) {
   const rules: Array<[RegExp, string]> = [
     [/^\/clearance$/, 'P53'],
     [/^\/archive(\/[^/]+)?$/, 'P55'],
+    [/^\/news(\/[^/]+)?$/, 'P64'],
     [/^\/lab\/borrow$/, 'P57'],
     [/^\/lab$/, 'P56'],
     [/^\/alumni\/survey$/, 'P59'],

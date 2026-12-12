@@ -292,6 +292,15 @@ export const completePaperUpload = (paperId: string) =>
 /** Opens a capstone PDF: the API checks access, then redirects to a short-lived link. */
 export const paperFilePath = (paperId: string, inline = false) => `${baseUrl}/archive/papers/${encodeURIComponent(paperId)}/file${inline ? '?inline=1' : ''}`
 
+/** Starts a cover picture upload for a CCS News story (P64). */
+export const startCoverUpload = (storyId: string, input: { fileName: string; contentType: string; size: number }) =>
+  post<Recorded<{ upload: MaterialUpload['upload']; file: { fileName: string; size: number } }>>('/news/' + encodeURIComponent(storyId) + '/cover', input)
+/** Confirms a cover picture once it has been sent to the signed address. */
+export const completeCoverUpload = (storyId: string) =>
+  post<Recorded<Record<string, unknown>>>('/news/' + encodeURIComponent(storyId) + '/cover/complete', {})
+/** A story's cover picture: the API checks access, then redirects to a short-lived link. */
+export const newsCoverPath = (storyId: string) => `${baseUrl}/news/${encodeURIComponent(storyId)}/cover`
+
 /** A file sent with a message (MeetingAt10/accs-backend#90). */
 export type MessageFile = { id: string; fileName: string; contentType: string; size: number }
 

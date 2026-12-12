@@ -468,6 +468,7 @@ const roleNavigation: Record<Role, RoleGroup[]> = {
       entries: [
         { label: "Home", href: "/home", pageId: "P03", icon: "house" },
         { label: "Announcements", href: "/feed", pageId: "P04", icon: "megaphone" },
+        { label: "CCS News", href: "/news", pageId: "P64", icon: "megaphone" },
         { label: "Alumni directory", href: "/alumni", pageId: "P58", icon: "graduation-cap" },
         { label: "Tracer survey", href: "/alumni/survey", pageId: "P59", icon: "list-checks" },
         { label: "Requests", href: "/requests", pageId: "P61", icon: "file" },
@@ -539,6 +540,7 @@ const serviceNavigation: RoleGroup[] = [
   {
     label: "Services",
     entries: [
+      { label: "CCS News", href: "/news", pageId: "P64", icon: "megaphone" },
       { label: "Requests", href: "/requests", pageId: "P61", icon: "file" },
       { label: "Request queue", href: "/requests/queue", pageId: "P62", icon: "tray" },
       { label: "Request forms", href: "/requests/forms", pageId: "P63", icon: "notepad" },

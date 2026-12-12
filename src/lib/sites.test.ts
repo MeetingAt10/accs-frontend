@@ -123,3 +123,13 @@ describe('role names', () => {
     rememberRoleLabels({ administrator: 'System Administrator' })
   })
 })
+
+describe('CCS News (P64)', () => {
+  it('opens the list and a story on the services site', () => {
+    for (const path of ['/news', '/news/NEWS-0101']) {
+      expect(pageIdForPath(path), path).toBe('P64')
+      expect(siteForPath(path), path).toBe('services')
+    }
+    expect(pageIdForPath('/news/NEWS-0101/extra')).not.toBe('P64')
+  })
+})
