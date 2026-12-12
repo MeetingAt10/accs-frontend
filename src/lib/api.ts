@@ -292,6 +292,20 @@ export const completePaperUpload = (paperId: string) =>
 /** Opens a capstone PDF: the API checks access, then redirects to a short-lived link. */
 export const paperFilePath = (paperId: string, inline = false) => `${baseUrl}/archive/papers/${encodeURIComponent(paperId)}/file${inline ? '?inline=1' : ''}`
 
+/** A file a filer uploaded for a request (Request Forms, P61). It is held for them until a request is submitted with it. */
+export type RequestFileInfo = { id: string; fileName: string; contentType: string; size: number }
+/** Starts a request attachment upload. */
+export const startRequestUpload = (input: { fileName: string; contentType: string; size: number }) =>
+  post<Recorded<{ upload: MaterialUpload['upload']; file: RequestFileInfo }>>('/requests/files', input)
+/** Confirms a request attachment once it has been sent to the signed address. */
+export const completeRequestUpload = (fileId: string) =>
+  post<Recorded<RequestFileInfo>>('/requests/files/' + encodeURIComponent(fileId) + '/complete', {})
+/** Removes an uploaded file that is not on a request yet. */
+export const removeRequestUpload = (fileId: string) =>
+  request<Done>('/requests/files/' + encodeURIComponent(fileId), { method: 'DELETE' })
+/** Opens a request's file: the API checks access, then redirects to a short-lived link. */
+export const requestFilePath = (requestId: string, fileId: string, inline = false) => `${baseUrl}/requests/${encodeURIComponent(requestId)}/files/${encodeURIComponent(fileId)}${inline ? '?inline=1' : ''}`
+
 /** A file sent with a message (MeetingAt10/accs-backend#90). */
 export type MessageFile = { id: string; fileName: string; contentType: string; size: number }
 
