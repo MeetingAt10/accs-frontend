@@ -51,6 +51,15 @@ a.sv-row__title:hover { text-decoration: underline; }
 .sv-step--current { border-color: var(--color-primary, #4f46e5); }
 .sv-step__label { font-weight: 600; }
 .sv-step > p { flex-basis: 100%; margin: 0; }
+/* CCS News (12 December 2026): a story reads as an article, at a comfortable line length. */
+.nw-story { display: grid; gap: 16px; max-width: 72ch; }
+.nw-story__cover { width: 100%; max-height: 420px; object-fit: cover; border-radius: var(--radius-lg, 12px); background: var(--color-bg-subtle, transparent); }
+.nw-story__summary { margin: 0; font-size: 1.125rem; line-height: 1.6; color: var(--color-fg-muted, inherit); overflow-wrap: anywhere; }
+.nw-story__text { margin: 0; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+.nw-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: start; }
+.nw-row__cover { width: 112px; height: 72px; object-fit: cover; border-radius: var(--radius-md, 8px); }
+.nw-row__text { display: grid; gap: 4px; min-width: 0; }
+@media (max-width: 560px) { .nw-row { grid-template-columns: minmax(0, 1fr); } .nw-row__cover { width: 100%; height: 140px; } }
 /* Request attachments (12 December 2026). */
 .sv-attachments { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .sv-attachments > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; }
