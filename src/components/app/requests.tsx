@@ -1,14 +1,16 @@
 import { Alert, Button, Checkbox, CheckboxGroup, DatePicker, Modal, ModalActions, ModalBody, Radio, RadioGroup, Search, Select, SelectOption, TextArea, TextField, ViewState } from '@meetingat10/design-system/react'
 import { parseDate } from '@internationalized/date'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type ChangeEvent } from 'react'
+
+import { completeRequestUpload, removeRequestUpload, requestFilePath, sendMaterialFile, startRequestUpload, type RequestFileInfo } from '@/lib/api'
 
 import { formatDate } from '@/lib/format'
 import { keepFilteredPage, pageQuery } from '@/lib/queries'
 import { Empty, Kpi, Kpis, PageHeader, Panel, StatusChip, type Tone } from '@/components/app/page-shell'
 import { PagedList } from '@/components/app/paging'
 import { PageLoading } from '@/components/app/skeleton-page'
-import { fieldError, formError, items, object, text, texts, useFilters, useServiceAction, type Item } from '@/components/app/service-kit'
+import { fieldError, fileSize, formError, items, object, text, texts, useFilters, useServiceAction, type Item } from '@/components/app/service-kit'
 import './services.css'
 
 // Request Forms (proposal, Phase 5, 9 December 2026): filing requests (P61), the approvers' queue (P62), and setting up
@@ -71,6 +73,49 @@ function FormFields({ fields, answers, onChange, error }: { fields: Item[]; answ
   )
 }
 
+const maxFiles = 5
+/** The files on a request being filed or revised: upload (PDF or pictures, 10 MB each, up to five) and remove. */
+function Attachments({ files, setFiles, required, hint, attachedIds, onBusy, error }: { files: RequestFileInfo[]; setFiles: (update: (files: RequestFileInfo[]) => RequestFileInfo[]) => void; required: boolean; hint: string; attachedIds: string[]; onBusy: (busy: boolean) => void; error?: string }) {
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState('')
+  const choose = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setBusy(true); onBusy(true); setProblem('')
+    try {
+      const started = await startRequestUpload({ fileName: file.name, contentType: file.type || 'application/octet-stream', size: file.size })
+      await sendMaterialFile(started.record.upload, file)
+      const done = await completeRequestUpload(started.record.file.id)
+      setFiles((list) => [...list, done.record])
+    } catch (caught) {
+      const fields = (caught as { fields?: { message: string }[] }).fields
+      setProblem(fields?.map((f) => f.message).join(' ') || (caught instanceof Error ? caught.message : 'The file was not uploaded.'))
+    } finally { setBusy(false); onBusy(false) }
+  }
+  const remove = (file: RequestFileInfo) => {
+    setFiles((list) => list.filter((f) => f.id !== file.id))
+    // A file already on the request leaves when the revision is sent; a new upload is removed now.
+    if (!attachedIds.includes(file.id)) void removeRequestUpload(file.id).catch(() => undefined)
+  }
+  return (
+    <div className="sv-upload">
+      <p className="sv-file__label">Files{required ? ' (required)' : ' (optional)'}</p>
+      {hint && <p className="sv-hint">{hint}</p>}
+      {files.length > 0 && <ul className="sv-attachments">{files.map((f) => (
+        <li key={f.id}><span>{f.fileName} <span className="sv-hint">{fileSize(f.size)}</span></span><Button size="sm" variant="secondary" onPress={() => remove(f)} aria-label={`Remove ${f.fileName}`}>Remove</Button></li>))}</ul>}
+      {files.length < maxFiles && (
+        <label className="sv-file">
+          <span className="sv-file__label">{busy ? 'Uploading…' : 'Attach a file'}</span>
+          <input type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" disabled={busy} onChange={(event) => void choose(event)} />
+          <span className="sv-hint">PDF, PNG, JPEG or WebP, up to 10 MB each, at most {maxFiles} files.</span>
+        </label>
+      )}
+      {(problem || error) && <p className="sv-error">{problem || error}</p>}
+    </div>
+  )
+}
+
 /** Files a new request, or resubmits one returned for revision with its answers prefilled. */
 function FileDialog({ type, request, onClose }: { type?: Item; request?: Item; onClose: () => void }) {
   const action = useServiceAction('P61')
@@ -78,13 +123,22 @@ function FileDialog({ type, request, onClose }: { type?: Item; request?: Item; o
   const saved = object(request?.answers)
   const [answers, setAnswers] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [text(f.key), text(saved[text(f.key)])])))
   const filters = useFilters()
+  const mode = text(request ? request.attachments : type?.attachments, 'optional')
+  const attached = items(request?.files) as unknown as RequestFileInfo[]
+  const [files, setFiles] = useState<RequestFileInfo[]>(attached)
+  const [uploading, setUploading] = useState(false)
+  // Files uploaded in this dialog but not sent: removed on cancel, so they do not wait for the daily clear-out.
+  const fresh = files.filter((f) => !attached.some((a) => a.id === f.id))
+  const close = () => { for (const f of fresh) void removeRequestUpload(f.id).catch(() => undefined); onClose() }
+  const fileIds = files.map((f) => f.id)
   const submit = () => request
-    ? action.mutate({ action: 'resubmitRequest', recordId: text(request.id), payload: { answers } }, { onSuccess: onClose })
-    : action.mutate({ action: 'submitRequest', payload: { typeId: text(type?.id), answers } }, { onSuccess: (result) => { onClose(); const id = text(object(result.record).id); if (id) filters.set('id', id) } })
+    ? action.mutate({ action: 'resubmitRequest', recordId: text(request.id), payload: { answers, fileIds } }, { onSuccess: onClose })
+    : action.mutate({ action: 'submitRequest', payload: { typeId: text(type?.id), answers, fileIds } }, { onSuccess: (result) => { onClose(); const id = text(object(result.record).id); if (id) filters.set('id', id) } })
   return (
-    <Dialog title={request ? `Revise: ${text(request.typeName)}` : text(type?.name)} confirm={request ? 'Send back for review' : 'Submit request'} pending={action.isPending} error={action.error} onSubmit={submit} onClose={onClose}>
+    <Dialog title={request ? `Revise: ${text(request.typeName)}` : text(type?.name)} confirm={request ? 'Send back for review' : 'Submit request'} disabled={uploading} pending={action.isPending} error={action.error} onSubmit={submit} onClose={close}>
       {type && <p className="sv-hint">{text(type.description)} Approved by: {chain(texts(type.stepLabels))}.</p>}
       <FormFields fields={fields} answers={answers} onChange={(key, value) => setAnswers((a) => ({ ...a, [key]: value }))} error={action.error} />
+      {mode !== 'none' && <Attachments files={files} setFiles={setFiles} required={mode === 'required'} hint={text(type?.attachmentHint)} attachedIds={attached.map((a) => a.id)} onBusy={setUploading} error={fieldError(action.error, 'fileIds')} />}
     </Dialog>
   )
 }
@@ -108,6 +162,12 @@ function RequestRecord({ record, reviewer }: { record: Item; reviewer: boolean }
             <dd>{field.kind === 'date' && text(answers[text(field.key)]) ? formatDate(text(answers[text(field.key)])) : text(answers[text(field.key)]) || 'No answer'}</dd>
           </div>))}</dl>
       </Panel>
+      {items(record.files).length > 0 && (
+        <Panel title="Files">
+          <ul className="sv-attachments">{items(record.files).map((f) => (
+            <li key={text(f.id)}><a href={requestFilePath(text(record.id), text(f.id), true)} target="_blank" rel="noreferrer">{text(f.fileName)}</a> <span className="sv-hint">{fileSize(f.size)}</span></li>))}</ul>
+        </Panel>
+      )}
       <Panel title="Approval steps">
         <ol className="sv-steps">{items(record.steps).map((step, i) => (
           <li key={i} className={`sv-step${step.current ? ' sv-step--current' : ''}`}>
@@ -294,13 +354,15 @@ const keyFor = (label: string, taken: string[]) => {
   return key
 }
 
-function TypeDialog({ type, labels, onClose }: { type?: Item; labels: { steps: Record<string, string>; filers: Record<string, string>; kinds: Record<string, string> }; onClose: () => void }) {
+function TypeDialog({ type, labels, onClose }: { type?: Item; labels: { steps: Record<string, string>; filers: Record<string, string>; kinds: Record<string, string>; attachments: Record<string, string> }; onClose: () => void }) {
   const action = useServiceAction('P63')
   const [name, setName] = useState(text(type?.name))
   const [description, setDescription] = useState(text(type?.description))
   const [filers, setFilers] = useState<string[]>(texts(type?.filers))
   const [steps, setSteps] = useState<string[]>(type ? texts(type.steps) : ['secretary'])
   const [fields, setFields] = useState<Field[]>(() => items(type?.fields) as unknown as Field[])
+  const [attachments, setAttachments] = useState(text(type?.attachments, 'optional'))
+  const [attachmentHint, setAttachmentHint] = useState(text(type?.attachmentHint))
   const [draft, setDraft] = useState({ label: '', kind: 'text', options: '', help: '', required: true })
   const err = (path: string) => fieldError(action.error, path)
   const unusedSteps = Object.keys(labels.steps).filter((s) => !steps.includes(s))
@@ -311,7 +373,7 @@ function TypeDialog({ type, labels, onClose }: { type?: Item; labels: { steps: R
     setFields((list) => [...list, { key: keyFor(draft.label, list.map((f) => f.key)), label: draft.label.trim(), kind: draft.kind, required: draft.required, ...(draft.kind === 'choice' ? { options: optionsOf(draft.options) } : {}), ...(draft.help.trim() ? { help: draft.help.trim() } : {}) }])
     setDraft({ label: '', kind: 'text', options: '', help: '', required: true })
   }
-  const submit = () => action.mutate({ action: 'saveRequestType', ...(type ? { recordId: text(type.id) } : {}), payload: { name, description, filers, steps, fields } }, { onSuccess: onClose })
+  const submit = () => action.mutate({ action: 'saveRequestType', ...(type ? { recordId: text(type.id) } : {}), payload: { name, description, filers, steps, fields, attachments, ...(attachments !== 'none' && attachmentHint.trim() ? { attachmentHint: attachmentHint.trim() } : {}) } }, { onSuccess: onClose })
   return (
     <Dialog title={type ? 'Edit request type' : 'New request type'} confirm={type ? 'Save' : 'Add request type'} disabled={!name.trim() || !filers.length || !steps.length || !fields.length} pending={action.isPending} error={action.error} onSubmit={submit} onClose={onClose}>
       {type && Number(type.filed) > 0 && <p className="sv-hint">Requests already filed keep the form they were filed with.</p>}
@@ -337,6 +399,10 @@ function TypeDialog({ type, labels, onClose }: { type?: Item; labels: { steps: R
         </Select>
       )}
       <p className="sv-hint">The adviser and the Program Chair are the filer's own. When a filer has none, the Dean takes that step. Every type ends with the Dean or the CCS Secretary.</p>
+      <Select label="Files" selectedKey={attachments} onSelectionChange={(key) => setAttachments(String(key))} isInvalid={!!err('attachments')} errorMessage={err('attachments')}>
+        {Object.entries(labels.attachments).map(([id, label]) => <SelectOption id={id} key={id}>{label}</SelectOption>)}
+      </Select>
+      {attachments !== 'none' && <TextField label="What to attach (optional)" description="Shown to the filer, like: A signed letter from your parent or guardian." value={attachmentHint} onChange={setAttachmentHint} maxLength={200} isInvalid={!!err('attachmentHint')} errorMessage={err('attachmentHint')} />}
       <p className="sv-file__label">Questions</p>
       <ol className="sv-questions">{fields.map((f, i) => (
         <li key={f.key} className="sv-row sv-row--split">
@@ -367,7 +433,7 @@ function FormsScreen({ data }: { data: Item }) {
   const [editing, setEditing] = useState<{ type?: Item } | null>(null)
   const [confirming, setConfirming] = useState<{ type: Item; name: 'setRequestTypeActive' | 'deleteRequestType' } | null>(null)
   const types = items(data.types)
-  const labels = { steps: object(data.stepLabels) as Record<string, string>, filers: object(data.filerLabels) as Record<string, string>, kinds: object(data.fieldKinds) as Record<string, string> }
+  const labels = { steps: object(data.stepLabels) as Record<string, string>, filers: object(data.filerLabels) as Record<string, string>, kinds: object(data.fieldKinds) as Record<string, string>, attachments: object(data.attachmentLabels) as Record<string, string> }
   return (
     <div className="accs-stack">
       <PageHeader title="Request forms" description="The request types students, alumni and organizations can file, and who approves each one. Forms marked Sample are made up until CCS confirms its real forms." actions={<Button onPress={() => setEditing({})}>New request type</Button>} />
@@ -377,7 +443,7 @@ function FormsScreen({ data }: { data: Item }) {
           <li key={text(type.id)} className="accs-row sv-row sv-row--split">
             <div className="sv-row">
               <p className="sv-row__title">{text(type.name)}</p>
-              <p className="sv-hint">{texts(type.filers).map((f) => labels.filers[f]).join(', ')} · {chain(texts(type.stepLabels))} · {items(type.fields).length} questions · {text(type.open, '0')} open, {text(type.filed, '0')} filed</p>
+              <p className="sv-hint">{texts(type.filers).map((f) => labels.filers[f]).join(', ')} · {chain(texts(type.stepLabels))} · {items(type.fields).length} questions · {labels.attachments[text(type.attachments)] ?? ''} · {text(type.open, '0')} open, {text(type.filed, '0')} filed</p>
               <div className="sv-actions">
                 <StatusChip tone={type.active ? 'ok' : 'neutral'}>{type.active ? 'Open for filing' : 'Closed'}</StatusChip>
                 {type.sample === true && <StatusChip tone="info">Sample</StatusChip>}
